@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup\n1. Create an n8n **Header Auth** credential named `Apify API Token (Header Auth)`:\n   - Name: `Authorization`\n   - Value: `Bearer <your Apify API token>`\n2. Select it on the **Apify** HTTP Request node.\n3. Select your Slack credential on **Post to Slack** and set the channel.\n\n`analyzeLandingPage: true` is a paid add-on ($0.01 per landing page that loads). Set it to `false` in the request body for ad data only.",
+        "content": "## Setup\n1. Create an n8n **Header Auth** credential named `Apify API Token (Header Auth)`:\n   - Name: `Authorization`\n   - Value: `Bearer <your Apify API token>`\n2. Select it on the **Apify** HTTP Request node.\n3. Select your Slack credential on **Post to Slack** and set the channel.\n\n**Pricing:** Flat `$1.50 / 1,000 ads` all-inclusive (`includeCreativeDetails: true` is included at no extra fee). `onlyNewAds: true` deduplicates across scheduled runs so you only pay for brand-new competitor ads. Set `analyzeLandingPage: true` only if you want the optional `$0.01/URL` landing page teardown.",
         "height": 300,
         "width": 420
       },
@@ -44,7 +44,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"domains\": [\n    \"shopify.com\",\n    \"klaviyo.com\"\n  ],\n  \"region\": \"US\",\n  \"maxAdsPerTarget\": 20,\n  \"includeCreativeDetails\": true,\n  \"analyzeLandingPage\": true\n}",
+        "jsonBody": "{\n  \"domains\": [\n    \"shopify.com\",\n    \"klaviyo.com\"\n  ],\n  \"region\": \"US\",\n  \"maxAdsPerTarget\": 20,\n  \"includeCreativeDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"n8n-google-ads-spy\"\n}",
         "options": {
           "timeout": 300000
         }

@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup\n1. Create an n8n **Header Auth** credential named `Apify API Token (Header Auth)`:\n   - Name: `Authorization`\n   - Value: `Bearer <your Apify API token>`\n2. Select it on the **Apify** HTTP Request node.\n3. Select your Google Sheets credential on **Append to Google Sheet**, then set the spreadsheet ID and sheet name. Add a header row matching the columns produced by **Format Sheet Rows**.\n\nWithout a `tiktokCookie`, TikTok serves only the first 20 ads per ranking. `analyzeLandingPage: true` is a paid add-on ($0.01 per landing page that loads).",
+        "content": "## Setup\n1. Create an n8n **Header Auth** credential named `Apify API Token (Header Auth)`:\n   - Name: `Authorization`\n   - Value: `Bearer <your Apify API token>`\n2. Select it on the **Apify** HTTP Request node.\n3. Select your Google Sheets credential on **Append to Google Sheet**, then set the spreadsheet ID and sheet name. Add a header row matching the columns produced by **Format Sheet Rows**.\n\n`onlyNewAds: true` stores seen ad IDs in `monitorStoreName` so weekly runs append only brand-new winning creatives. Without a `tiktokCookie`, TikTok serves the top 20 ads per ranking. Set `analyzeLandingPage: true` only if you want the optional `$0.01/URL` landing page teardown.",
         "height": 340,
         "width": 420
       },
@@ -44,7 +44,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"countries\": [\n    \"US\"\n  ],\n  \"period\": \"7\",\n  \"sortBy\": \"ctr\",\n  \"maxAdsPerCountry\": 15,\n  \"includeAdDetails\": true,\n  \"analyzeLandingPage\": true\n}",
+        "jsonBody": "{\n  \"countries\": [\n    \"US\"\n  ],\n  \"period\": \"7\",\n  \"sortBy\": \"ctr\",\n  \"maxAdsPerCountry\": 15,\n  \"includeAdDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"n8n-tiktok-hooks-spy\"\n}",
         "options": {
           "timeout": 300000
         }
