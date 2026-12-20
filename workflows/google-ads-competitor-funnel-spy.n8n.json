@@ -1,19 +1,68 @@
 {
-  "name": "Competitor Google Ads & Unlisted YouTube Video Spy (Apify)",
+  "name": "Monitor Competitor Google Ads & Unlisted YouTube Videos to Slack",
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup\n1. Create an n8n **Header Auth** credential named `Apify API Token (Header Auth)`:\n   - Name: `Authorization`\n   - Value: `Bearer <your Apify API token>`\n2. Select it on the **Apify** HTTP Request node.\n3. Select your Slack credential on **Post to Slack** and set the channel.\n\n**Pricing:** Flat `$1.50 / 1,000 ads` all-inclusive (`includeCreativeDetails: true` is included at no extra fee). `onlyNewAds: true` deduplicates across scheduled runs so you only pay for brand-new competitor ads. Set `analyzeLandingPage: true` only if you want the optional `$0.01/URL` landing page teardown.",
-        "height": 300,
-        "width": 420
+        "content": "## Monitor Competitor Google Ads to Slack\n\n### How it works\nThis workflow runs on a recurring schedule, queries Google Ads Transparency Center via the KioskLabs Apify Actor (`onlyNewAds: true`), filters for newly launched video creatives, formats a concise digest with decoded unlisted YouTube URLs and landing pages, and posts a single summary message to Slack. Because stateful deduplication is enabled, repeated runs only report net-new competitor ads.\n\n### Setup\n1. Create a free Apify account and copy your API token from Apify Console → Settings → Integrations.\n2. In n8n, create a **Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`, then attach it to **Fetch New Google Ads via Apify**.\n3. Connect your Slack account to **Send Competitor Digest to Slack** and choose your target channel.\n4. Edit the `domains` array in the Apify request body with the competitor domains you want to track.\n\n### Customization\n- Change the **IF** filter from `VIDEO` to `TEXT` or `IMAGE` (or remove it to alert on all ad formats).\n- Adjust `region` (e.g., `US`, `GB`, `DE`, `anywhere`) and `maxAdsPerTarget`.\n- Actor page & docs: https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=n8n&utm_medium=template&utm_campaign=kiosklabs-google-ads",
+        "height": 420,
+        "width": 440,
+        "color": 4
       },
-      "id": "0",
-      "name": "Setup Notes",
+      "id": "note-overview",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        200,
-        -40
+        -260,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger & Fetch\nRuns on schedule and calls KioskLabs Google Ads Transparency Scraper (`onlyNewAds: true`, 512 MB HTTP mode).",
+        "height": 260,
+        "width": 480,
+        "color": 5
+      },
+      "id": "note-step-1",
+      "name": "Step 1: Fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Filter & Format\nKeeps newly launched video ads and builds one clean Slack digest sorted by days active.",
+        "height": 260,
+        "width": 500,
+        "color": 6
+      },
+      "id": "note-step-2",
+      "name": "Step 2: Process",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        730,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Notify Team\nPosts the compiled digest to your chosen Slack channel when new ads are detected.",
+        "height": 260,
+        "width": 280,
+        "color": 3
+      },
+      "id": "note-step-3",
+      "name": "Step 3: Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        160
       ]
     },
     {
@@ -21,48 +70,46 @@
         "rule": {
           "interval": [
             {
-              "field": "minutes",
-              "minutesInterval": 720
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
             }
           ]
         }
       },
-      "id": "1",
-      "name": "Schedule Trigger",
+      "id": "node-trigger",
+      "name": "Weekly Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        240,
-        300
+        260,
+        280
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/tsdhsrhZaEXwJh6uQ/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/tsdhsrhZaEXwJh6uQ/run-sync-get-dataset-items?memory=512",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"domains\": [\n    \"shopify.com\",\n    \"klaviyo.com\"\n  ],\n  \"region\": \"US\",\n  \"maxAdsPerTarget\": 20,\n  \"includeCreativeDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"n8n-google-ads-spy\"\n}",
+        "jsonBody": "{\n  \"domains\": [\n    \"example-competitor-1.com\",\n    \"example-competitor-2.com\"\n  ],\n  \"region\": \"US\",\n  \"maxAdsPerTarget\": 20,\n  \"includeCreativeDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"n8n-google-ads-weekly\"\n}",
         "options": {
           "timeout": 300000
         }
       },
-      "id": "2",
-      "name": "Apify: Google Ads Transparency Scraper",
+      "id": "node-apify",
+      "name": "Fetch New Google Ads via Apify",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        500,
-        300
-      ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
-          "name": "Apify API Token (Header Auth)"
-        }
-      }
+        520,
+        280
+      ]
     },
     {
       "parameters": {
@@ -86,26 +133,26 @@
           "combinator": "and"
         }
       },
-      "id": "3",
-      "name": "Filter Video Ads",
+      "id": "node-filter",
+      "name": "Keep Video Ads Only",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        760,
-        300
+        780,
+        280
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Combine the video ads into ONE Slack digest, longest-running first.\nconst rows = items\n  .map((item) => item.json)\n  .sort((a, b) => (b.daysRunning || 0) - (a.daysRunning || 0))\n  .slice(0, 15);\n\nif (rows.length === 0) return [];\n\nconst lines = rows.map((r) => {\n  const parts = [\n    `*${r.advertiserName || r.domain || 'Unknown advertiser'}* | ${r.daysRunning} days running | ${r.status}`,\n    r.youtubeVideoUrl ? `Video: ${r.youtubeVideoUrl}` : null,\n    r.landingPageUrl ? `Landing page (${r.landingPageSource}): ${r.landingPageUrl}` : null,\n    Array.isArray(r.adCopySnippets) && r.adCopySnippets.length ? `Copy: ${r.adCopySnippets.slice(0, 2).join(' / ')}` : null,\n    `Transparency Center: ${r.transparencyUrl}`\n  ];\n  return parts.filter(Boolean).join('\\n');\n});\n\nreturn [{\n  json: {\n    text: `Competitor video ads (${rows.length})\\n\\n${lines.join('\\n\\n')}`.slice(0, 3500),\n    count: rows.length\n  }\n}];"
+        "jsCode": "// Combine newly detected competitor video ads into one concise Slack digest.\nconst rows = items\n  .map((item) => item.json)\n  .filter((r) => r && (r.adId || r.transparencyUrl))\n  .sort((a, b) => (b.daysRunning || 0) - (a.daysRunning || 0))\n  .slice(0, 15);\n\nif (rows.length === 0) return [];\n\nconst lines = rows.map((r) => {\n  const parts = [\n    `*${r.advertiserName || r.domain || 'Unknown advertiser'}* | ${r.daysRunning ?? 0}d active | ${r.status || 'ACTIVE'}`,\n    r.youtubeVideoUrl ? `Video: ${r.youtubeVideoUrl}` : null,\n    r.landingPageUrl ? `Landing: ${r.landingPageUrl}` : null,\n    Array.isArray(r.adCopySnippets) && r.adCopySnippets.length ? `Copy: ${r.adCopySnippets.slice(0, 2).join(' / ')}` : null,\n    `Preview: ${r.transparencyUrl}`\n  ];\n  return parts.filter(Boolean).join('\\n');\n});\n\nreturn [{\n  json: {\n    text: `New competitor Google video ads (${rows.length})\\n\\n${lines.join('\\n\\n')}`.slice(0, 3500),\n    count: rows.length\n  }\n}];"
       },
-      "id": "4",
-      "name": "Format Slack Digest",
+      "id": "node-format",
+      "name": "Build Slack Ad Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1020,
-        240
+        1040,
+        280
       ]
     },
     {
@@ -121,44 +168,44 @@
           "includeLinkToWorkflow": false
         }
       },
-      "id": "5",
-      "name": "Post to Slack",
+      "id": "node-slack",
+      "name": "Send Competitor Digest to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1280,
-        240
+        1320,
+        280
       ]
     }
   ],
   "connections": {
-    "Schedule Trigger": {
+    "Weekly Schedule Trigger": {
       "main": [
         [
           {
-            "node": "Apify: Google Ads Transparency Scraper",
+            "node": "Fetch New Google Ads via Apify",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Apify: Google Ads Transparency Scraper": {
+    "Fetch New Google Ads via Apify": {
       "main": [
         [
           {
-            "node": "Filter Video Ads",
+            "node": "Keep Video Ads Only",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter Video Ads": {
+    "Keep Video Ads Only": {
       "main": [
         [
           {
-            "node": "Format Slack Digest",
+            "node": "Build Slack Ad Digest",
             "type": "main",
             "index": 0
           }
@@ -166,11 +213,11 @@
         []
       ]
     },
-    "Format Slack Digest": {
+    "Build Slack Ad Digest": {
       "main": [
         [
           {
-            "node": "Post to Slack",
+            "node": "Send Competitor Digest to Slack",
             "type": "main",
             "index": 0
           }

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KioskLabs Apify Technical Guides — Google Ads, TikTok &amp; Shopify Automation</title>
+  <meta name="description" content="Open-source technical guides, n8n templates, Make.com blueprints, Python/Node scripts, and MCP setups for scraping Google Ads Transparency Center, TikTok Creative Center, and Shopify App Store on Apify." />
+  <link rel="canonical" href="https://ralf9090.github.io/n8n-apify-b2b-workflows/" />
+  <meta property="og:title" content="KioskLabs Apify Technical Guides — Google Ads, TikTok &amp; Shopify Automation" />
+  <meta property="og:description" content="Production n8n templates, Make.com blueprints, and zero-dependency Python/Node.js guides for Apify Pay-Per-Event scrapers." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ralf9090.github.io/n8n-apify-b2b-workflows/" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "KioskLabs Apify Technical Guides & Automation Templates",
+    "url": "https://ralf9090.github.io/n8n-apify-b2b-workflows/",
+    "description": "Technical guides and import-ready n8n, Make.com, Python, and Node.js examples for KioskLabs Apify Actors.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "KioskLabs",
+      "url": "https://apify.com/kiosklabs"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a class="brand" href="./">KioskLabs Docs</a>
+      <div class="nav-links">
+        <a href="google-ads-transparency-scraper-guide.html">Google Ads Guide</a>
+        <a href="tiktok-creative-center-top-ads-guide.html">TikTok Ads Guide</a>
+        <a href="shopify-app-store-churn-reviews-guide.html">Shopify Churn Guide</a>
+        <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <h1>KioskLabs Apify Technical Guides &amp; Automation Templates</h1>
+    <p class="lead">
+      Production-ready engineering guides for automating competitive ad intelligence and SaaS review monitoring with
+      <strong>Apify</strong>, <strong>n8n</strong>, <strong>Make.com</strong>, <strong>Python</strong>, <strong>Node.js</strong>, and <strong>MCP</strong> — using deterministic Pay-Per-Event pricing with zero proxy setup.
+    </p>
+
+    <div class="grid">
+      <article class="card">
+        <span class="badge">$1.50 / 1K ads · 512 MB</span>
+        <h3>Google Ads Transparency Scraper Guide</h3>
+        <p>Automate weekly competitor Search, Display, and unlisted YouTube ad tracking with stateful <code>onlyNewAds</code> deduplication.</p>
+        <a class="cta" href="google-ads-transparency-scraper-guide.html">Read Technical Guide</a>
+      </article>
+
+      <article class="card">
+        <span class="badge">$2.00 / 1K ads · CTR &amp; MP4</span>
+        <h3>TikTok Creative Center Top Ads Guide</h3>
+        <p>Export weekly top-CTR TikTok ads, 2s/6s hook metrics, landing pages, and direct playable MP4 URLs to Google Sheets.</p>
+        <a class="cta" href="tiktok-creative-center-top-ads-guide.html">Read Technical Guide</a>
+      </article>
+
+      <article class="card">
+        <span class="badge">$0.50 / 1K reviews · 512 MB</span>
+        <h3>Shopify App Store Churn Reviews Guide</h3>
+        <p>Monitor competitor 1–2★ Shopify App Store reviews daily in ~4 seconds and route churn-intent merchants to Slack or CRM.</p>
+        <a class="cta" href="shopify-app-store-churn-reviews-guide.html">Read Technical Guide</a>
+      </article>
+    </div>
+
+    <h2>Quick Comparison of Priority Actors</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Actor</th>
+          <th>Pricing (All-Inclusive PPE)</th>
+          <th>Default Memory</th>
+          <th>Stateful Monitoring</th>
+          <th>Apify Store</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Google Ads Transparency Scraper</strong></td>
+          <td><code>$1.50 / 1,000 ads</code> (creative details included)</td>
+          <td>512 MB HTTP</td>
+          <td><code>onlyNewAds: true</code> + <code>sinceDate</code></td>
+          <td><a href="https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-google-ads">Open Actor ↗</a></td>
+        </tr>
+        <tr>
+          <td><strong>TikTok Creative Center Top Ads</strong></td>
+          <td><code>$2.00 / 1,000 ads</code></td>
+          <td>1024 MB</td>
+          <td><code>onlyNewAds: true</code></td>
+          <td><a href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-tiktok">Open Actor ↗</a></td>
+        </tr>
+        <tr>
+          <td><strong>Shopify App Store Scraper</strong></td>
+          <td><code>$0.50 / 1,000 reviews</code> · <code>$2.00 / 1K apps</code></td>
+          <td>512 MB HTTP</td>
+          <td><code>reviewSort: "newest"</code></td>
+          <td><a href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-shopify">Open Actor ↗</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Connect to AI Agents via Apify MCP</h2>
+    <p>
+      Every KioskLabs Actor is immediately available as a Model Context Protocol (MCP) tool via Apify's official MCP server (<code>https://mcp.apify.com</code>) for Claude Desktop, Cursor, and Windsurf — no custom MCP server deployment needed.
+    </p>
+    <pre><code>{
+  "mcpServers": {
+    "apify-kiosklabs": {
+      "url": "https://mcp.apify.com/?actors=kiosklabs/google-ads-transparency-scraper,kiosklabs/tiktok-creative-center-scraper,kiosklabs/shopify-app-store-scraper",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}</code></pre>
+  </main>
+
+  <footer>
+    Published by <a href="https://apify.com/kiosklabs">KioskLabs on Apify</a> · MIT Licensed Templates on <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows">GitHub</a>
+  </footer>
+</body>
+</html>

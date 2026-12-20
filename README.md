@@ -37,9 +37,14 @@ In **n8n** → click **`...` (top right)** → **Import from URL** → paste any
 
 ---
 
-## Make.com, Python & Node.js Integrations
+## Make.com, Technical Guides, Python, Node.js & MCP
 
-- **Make.com Scenarios:** Step-by-step blueprints for Google Ads → Slack, TikTok → Google Sheets, and Shopify Churn → Slack/HubSpot in [`make-com/README.md`](make-com/README.md).
+- **Indexed Technical Guides (Web Docs):** [ralf9090.github.io/n8n-apify-b2b-workflows](https://ralf9090.github.io/n8n-apify-b2b-workflows/)
+  - [Google Ads Transparency Scraper Technical Guide](https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-transparency-scraper-guide.html)
+  - [TikTok Creative Center Top CTR Ads Guide](https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html)
+  - [Shopify App Store 1–2★ Churn Reviews Guide](https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html)
+- **Official n8n Creator Submission Kit:** [`n8n-creator-submissions/README.md`](n8n-creator-submissions/README.md)
+- **Make.com Scenarios & Importable Blueprints:** [`make-com/README.md`](make-com/README.md) · [`make-com/blueprints/`](make-com/blueprints/) · [`make-com/community-showcase-posts.md`](make-com/community-showcase-posts.md)
 - **Python Examples (zero dependencies):**
   - [`examples/python/google_ads_monitor.py`](examples/python/google_ads_monitor.py)
   - [`examples/python/tiktok_top_ads.py`](examples/python/tiktok_top_ads.py)
@@ -48,7 +53,8 @@ In **n8n** → click **`...` (top right)** → **Import from URL** → paste any
   - [`examples/node/google-ads-monitor.mjs`](examples/node/google-ads-monitor.mjs)
   - [`examples/node/tiktok-top-ads.mjs`](examples/node/tiktok-top-ads.mjs)
   - [`examples/node/shopify-churn-leads.mjs`](examples/node/shopify-churn-leads.mjs)
-- **Demo Video Scripts & Community Distribution Playbook:** [`docs/demo-video-scripts.md`](docs/demo-video-scripts.md)
+- **Apify MCP (Claude / Cursor / Windsurf):** Connect directly via `https://mcp.apify.com/?actors=kiosklabs/google-ads-transparency-scraper,kiosklabs/tiktok-creative-center-scraper,kiosklabs/shopify-app-store-scraper`
+- **Demo Video Scripts & UTM Tracking Matrix:** [`docs/demo-video-scripts.md`](docs/demo-video-scripts.md)
 
 ### Quick cURL Example (Google Ads Weekly Monitor)
 

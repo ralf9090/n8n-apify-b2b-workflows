@@ -1,0 +1,97 @@
+{
+  "name": "KioskLabs: Daily Shopify 1-2 Star Competitor Churn Leads to Slack",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": false,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/K8dbxvC63ovXWi6wk/run-sync-get-dataset-items?memory=512",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer YOUR_APIFY_API_TOKEN"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "contentType": "application/json",
+        "data": "{\n  \"apps\": [\"klaviyo-email-marketing\"],\n  \"includeAppDetails\": false,\n  \"includeReviews\": true,\n  \"maxReviewsPerApp\": 10,\n  \"reviewStarFilter\": \"churn_1_to_2\",\n  \"reviewSort\": \"newest\",\n  \"enrichDeveloperContacts\": false\n}",
+        "timeout": 300
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Fetch 1-2 Star Shopify Reviews (KioskLabs Apify)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Iterate Competitor Reviews"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "slack:CreateMessage",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Churn Candidates Only",
+        "conditions": [
+          [
+            {
+              "a": "{{2.isChurnCandidate}}",
+              "b": true,
+              "o": "boolean:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "channelType": "public",
+        "channel": "",
+        "text": "Churn Lead on *{{2.appName}}* ({{2.rating}}★ | {{2.reviewDate}})\nMerchant: {{2.merchantName}} ({{2.merchantCountry}}) | Tenure: {{2.tenureText}}\nSignals: {{join(2.churnSignals; \", \")}}\nQuote: {{2.reviewBody}}\nReview: {{2.reviewsPageUrl}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Send Churn Lead to Slack"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

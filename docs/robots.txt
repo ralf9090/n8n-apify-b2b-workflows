@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ralf9090.github.io/n8n-apify-b2b-workflows/sitemap.xml

@@ -1,0 +1,96 @@
+{
+  "name": "KioskLabs: Weekly Competitor Google Ads Alerts to Slack",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": false,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/tsdhsrhZaEXwJh6uQ/run-sync-get-dataset-items?memory=512",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer YOUR_APIFY_API_TOKEN"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "contentType": "application/json",
+        "data": "{\n  \"domains\": [\"example-competitor-1.com\", \"example-competitor-2.com\"],\n  \"region\": \"US\",\n  \"maxAdsPerTarget\": 20,\n  \"includeCreativeDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"make-google-ads-weekly\"\n}",
+        "timeout": 300
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Fetch New Competitor Google Ads (KioskLabs Apify)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Iterate New Google Ads"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "slack:CreateMessage",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Only When Ad ID Exists",
+        "conditions": [
+          [
+            {
+              "a": "{{2.adId}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "channelType": "public",
+        "channel": "",
+        "text": "*New Google Ad — {{2.advertiserName}}* ({{2.format}})\nDomain: {{2.domain}} | Days active: {{2.daysRunning}}\nLanding: {{2.landingPageUrl}}\nVideo: {{2.youtubeVideoUrl}}\nTransparency Center: {{2.transparencyUrl}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Send New Ad Alert to Slack"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

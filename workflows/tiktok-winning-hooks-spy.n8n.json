@@ -1,19 +1,68 @@
 {
-  "name": "TikTok Creative Center Top CTR Hooks & Funnel Spy (Apify)",
+  "name": "Export Weekly TikTok Creative Center Top CTR Ads to Google Sheets",
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup\n1. Create an n8n **Header Auth** credential named `Apify API Token (Header Auth)`:\n   - Name: `Authorization`\n   - Value: `Bearer <your Apify API token>`\n2. Select it on the **Apify** HTTP Request node.\n3. Select your Google Sheets credential on **Append to Google Sheet**, then set the spreadsheet ID and sheet name. Add a header row matching the columns produced by **Format Sheet Rows**.\n\n`onlyNewAds: true` stores seen ad IDs in `monitorStoreName` so weekly runs append only brand-new winning creatives. Without a `tiktokCookie`, TikTok serves the top 20 ads per ranking. Set `analyzeLandingPage: true` only if you want the optional `$0.01/URL` landing page teardown.",
-        "height": 340,
-        "width": 420
+        "content": "## Track Weekly TikTok Top CTR Ads in Google Sheets\n\n### How it works\nEvery week this workflow scrapes top-performing TikTok Creative Center ads sorted by CTR via the KioskLabs Apify Actor (`onlyNewAds: true`), filters for conversion-objective campaigns, flattens key creative metrics (CTR, likes, duration, landing page, direct MP4 URL), and appends only new winning creatives to Google Sheets.\n\n### Setup\n1. Create a free Apify account and copy your API token from Apify Console → Settings → Integrations.\n2. In n8n, create a **Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`, then select it on **Fetch TikTok Top Ads via Apify**.\n3. Connect your Google Sheets OAuth2 credential on **Append Winning Ads to Google Sheet**, pick your spreadsheet and tab, and add matching header columns (`scrapedAt`, `adId`, `country`, `brandName`, `adTitle`, `ctr`, `likes`, `durationSeconds`, `landingPageUrl`, `videoUrl`).\n\n### Customization\n- Change `countries` (e.g., `[\"US\", \"GB\"]`), `period` (`7`, `30`, `180`), or `sortBy` (`ctr`, `likes`, `for_you`).\n- Adjust the **IF** filter to match a minimum CTR threshold instead of conversion objective.\n- Actor page & docs: https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=n8n&utm_medium=template&utm_campaign=kiosklabs-tiktok",
+        "height": 430,
+        "width": 440,
+        "color": 4
       },
-      "id": "0",
-      "name": "Setup Notes",
+      "id": "note-overview",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        200,
-        -80
+        -260,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger & Scrape\nRuns weekly and extracts top CTR ads from TikTok Creative Center with `onlyNewAds: true`.",
+        "height": 260,
+        "width": 480,
+        "color": 5
+      },
+      "id": "note-step-1",
+      "name": "Step 1: Scrape",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Filter & Normalize\nFilters conversion campaigns and maps each ad into clean spreadsheet columns.",
+        "height": 260,
+        "width": 500,
+        "color": 6
+      },
+      "id": "note-step-2",
+      "name": "Step 2: Transform",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        730,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Save to Sheet\nAppends net-new TikTok creatives and direct MP4 URLs to your creative research sheet.",
+        "height": 260,
+        "width": 280,
+        "color": 3
+      },
+      "id": "note-step-3",
+      "name": "Step 3: Store",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        160
       ]
     },
     {
@@ -21,48 +70,46 @@
         "rule": {
           "interval": [
             {
-              "field": "minutes",
-              "minutesInterval": 720
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                5
+              ],
+              "triggerAtHour": 10
             }
           ]
         }
       },
-      "id": "1",
-      "name": "Schedule Trigger",
+      "id": "node-trigger",
+      "name": "Weekly Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        240,
-        300
+        260,
+        280
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/Oi9mZBilDUzOcKayY/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/Oi9mZBilDUzOcKayY/run-sync-get-dataset-items?memory=1024",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"countries\": [\n    \"US\"\n  ],\n  \"period\": \"7\",\n  \"sortBy\": \"ctr\",\n  \"maxAdsPerCountry\": 15,\n  \"includeAdDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"n8n-tiktok-hooks-spy\"\n}",
+        "jsonBody": "{\n  \"countries\": [\n    \"US\"\n  ],\n  \"period\": \"7\",\n  \"sortBy\": \"ctr\",\n  \"maxAdsPerCountry\": 15,\n  \"includeAdDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"n8n-tiktok-top-hooks\"\n}",
         "options": {
           "timeout": 300000
         }
       },
-      "id": "2",
-      "name": "Apify: TikTok Creative Center Scraper",
+      "id": "node-apify",
+      "name": "Fetch TikTok Top Ads via Apify",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        500,
-        300
-      ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
-          "name": "Apify API Token (Header Auth)"
-        }
-      }
+        520,
+        280
+      ]
     },
     {
       "parameters": {
@@ -86,26 +133,26 @@
           "combinator": "and"
         }
       },
-      "id": "3",
-      "name": "Filter Conversion Ads",
+      "id": "node-filter",
+      "name": "Keep Conversion Campaigns",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        760,
-        300
+        780,
+        280
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Flatten each ad into one spreadsheet row (column names = keys below).\nreturn items.map((item) => {\n  const r = item.json;\n  const intel = r.landingPageIntel || {};\n  return {\n    json: {\n      scrapedAt: r.scrapedAt,\n      adId: r.adId,\n      country: r.country,\n      rankedBy: r.rankedBy,\n      periodDays: r.periodDays,\n      brandName: r.brandName || '',\n      adTitle: r.adTitle || '',\n      ctr: r.ctr,\n      likes: r.likes,\n      comments: r.comments,\n      shares: r.shares,\n      objectiveKey: r.objectiveKey || '',\n      durationSeconds: r.durationSeconds,\n      landingPageUrl: r.landingPageUrl || '',\n      videoUrl: r.videoUrl || '',\n      landingPageTitle: intel.pageTitle || '',\n      offerSignals: (intel.offerSignals || []).join(', '),\n      adPixelsDetected: (intel.adPixelsDetected || []).join(', '),\n      techStackDetected: (intel.techStackDetected || []).join(', '),\n      funnelReadinessScore: intel.funnelReadinessScore ?? ''\n    }\n  };\n});"
+        "jsCode": "// Flatten each TikTok creative into one clean Google Sheets row.\nreturn items\n  .filter((item) => item.json && item.json.adId)\n  .map((item) => {\n    const r = item.json;\n    return {\n      json: {\n        scrapedAt: r.scrapedAt || '',\n        adId: r.adId,\n        country: r.country || '',\n        rankedBy: r.rankedBy || 'ctr',\n        periodDays: r.periodDays || 7,\n        brandName: r.brandName || '',\n        adTitle: r.adTitle || '',\n        ctr: r.ctr ?? '',\n        likes: r.likes ?? 0,\n        comments: r.comments ?? 0,\n        shares: r.shares ?? 0,\n        objectiveKey: r.objectiveKey || '',\n        durationSeconds: r.durationSeconds ?? '',\n        landingPageUrl: r.landingPageUrl || '',\n        videoUrl: r.videoUrl || ''\n      }\n    };\n  });"
       },
-      "id": "4",
-      "name": "Format Sheet Rows",
+      "id": "node-format",
+      "name": "Format Creative Sheet Rows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1020,
-        240
+        1040,
+        280
       ]
     },
     {
@@ -113,7 +160,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "value": "YOUR_GOOGLE_SPREADSHEET_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -129,44 +176,44 @@
         },
         "options": {}
       },
-      "id": "5",
-      "name": "Append to Google Sheet",
+      "id": "node-sheets",
+      "name": "Append Winning Ads to Google Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1280,
-        240
+        1320,
+        280
       ]
     }
   ],
   "connections": {
-    "Schedule Trigger": {
+    "Weekly Schedule Trigger": {
       "main": [
         [
           {
-            "node": "Apify: TikTok Creative Center Scraper",
+            "node": "Fetch TikTok Top Ads via Apify",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Apify: TikTok Creative Center Scraper": {
+    "Fetch TikTok Top Ads via Apify": {
       "main": [
         [
           {
-            "node": "Filter Conversion Ads",
+            "node": "Keep Conversion Campaigns",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter Conversion Ads": {
+    "Keep Conversion Campaigns": {
       "main": [
         [
           {
-            "node": "Format Sheet Rows",
+            "node": "Format Creative Sheet Rows",
             "type": "main",
             "index": 0
           }
@@ -174,11 +221,11 @@
         []
       ]
     },
-    "Format Sheet Rows": {
+    "Format Creative Sheet Rows": {
       "main": [
         [
           {
-            "node": "Append to Google Sheet",
+            "node": "Append Winning Ads to Google Sheet",
             "type": "main",
             "index": 0
           }

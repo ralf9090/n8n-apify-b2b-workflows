@@ -1,19 +1,68 @@
 {
-  "name": "Shopify Competitor Churn Leads to Slack (Apify)",
+  "name": "Monitor Shopify Competitor 1-2 Star Churn Reviews to Slack",
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup\n1. Create an n8n **Header Auth** credential named `Apify API Token (Header Auth)`:\n   - Name: `Authorization`\n   - Value: `Bearer <your Apify API token>`\n2. Select it on the **Apify** HTTP Request node.\n3. Replace the app slugs in the request body with your competitors' Shopify App Store slugs.\n4. Select your Slack credential on **Post Churn Lead to Slack** and set the channel.\n\nThe request asks for 1-2 star reviews only (`reviewStarFilter: \"churn_1_to_2\"`), newest first, with app profiles off, so you pay only for `review-scraped` events.\n\nOne Slack message is posted per churn candidate. Each run re-reads the newest reviews, so keep `maxReviewsPerApp` small to limit repeats between runs.",
-        "height": 380,
-        "width": 440
+        "content": "## Track Shopify Competitor 1-2 Star Churn Reviews in Slack\n\n### How it works\nThis daily workflow monitors competitor listings on the Shopify App Store using the lightweight 512 MB KioskLabs Apify Actor. It fetches the newest 1-star and 2-star reviews (`reviewStarFilter: \"churn_1_to_2\"`), keeps only rows flagged as churn candidates (`isChurnCandidate: true`), formats the merchant details and pain signals, and sends an alert to Slack.\n\n### Setup\n1. Create a free Apify account and copy your API token from Apify Console → Settings → Integrations.\n2. In n8n, create a **Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`, then select it on **Fetch 1-2 Star Shopify Reviews via Apify**.\n3. Update the `apps` array in the JSON body with your competitors' Shopify App Store slugs (from `apps.shopify.com/<slug>`).\n4. Connect your Slack credential on **Send Churn Alert to Slack** and choose your channel.\n\n### Customization\n- Add a CRM node (HubSpot, Pipedrive, or Notion) in parallel with Slack to log churn signals for sales and product teams.\n- Switch `includeAppDetails: true` if you also want daily pricing tier and rating snapshots.\n- Actor page & docs: https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=n8n&utm_medium=template&utm_campaign=kiosklabs-shopify",
+        "height": 430,
+        "width": 440,
+        "color": 4
       },
-      "id": "0",
-      "name": "Setup Notes",
+      "id": "note-overview",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        200,
-        -120
+        -260,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger & Scrape\nRuns daily and pulls newest 1-2 star competitor reviews on lightweight 512 MB HTTP mode.",
+        "height": 260,
+        "width": 480,
+        "color": 5
+      },
+      "id": "note-step-1",
+      "name": "Step 1: Fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Filter Churn Candidates\nKeeps reviews tagged with active churn signals (pricing complaints, switching intent, support failures).",
+        "height": 260,
+        "width": 280,
+        "color": 6
+      },
+      "id": "note-step-2",
+      "name": "Step 2: Filter",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        730,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Alert Sales / Product\nPosts merchant name, country, tenure, churn signals, and review excerpt straight to Slack.",
+        "height": 260,
+        "width": 280,
+        "color": 3
+      },
+      "id": "note-step-3",
+      "name": "Step 3: Notify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        160
       ]
     },
     {
@@ -28,19 +77,19 @@
           ]
         }
       },
-      "id": "1",
-      "name": "Schedule Trigger",
+      "id": "node-trigger",
+      "name": "Daily Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        240,
-        300
+        260,
+        280
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/K8dbxvC63ovXWi6wk/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/K8dbxvC63ovXWi6wk/run-sync-get-dataset-items?memory=512",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -50,20 +99,14 @@
           "timeout": 300000
         }
       },
-      "id": "2",
-      "name": "Apify: Shopify App Store Scraper",
+      "id": "node-apify",
+      "name": "Fetch 1-2 Star Shopify Reviews via Apify",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        500,
-        300
-      ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
-          "name": "Apify API Token (Header Auth)"
-        }
-      }
+        520,
+        280
+      ]
     },
     {
       "parameters": {
@@ -88,13 +131,13 @@
           "combinator": "and"
         }
       },
-      "id": "3",
-      "name": "Is Churn Candidate",
+      "id": "node-filter",
+      "name": "Keep Churn Candidates Only",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        760,
-        300
+        790,
+        280
       ]
     },
     {
@@ -105,49 +148,49 @@
           "value": "#churn-leads",
           "mode": "name"
         },
-        "text": "=:rotating_light: *Churn lead on {{ $json.appName || $json.appSlug }}* | {{ $json.rating }} star | {{ $json.reviewDate || 'date unknown' }}\n*Merchant:* {{ $json.merchantName || 'Unknown' }}{{ $json.merchantCountry ? ' (' + $json.merchantCountry + ')' : '' }}{{ $json.tenureText ? ' | ' + $json.tenureText : '' }}\n*Signals:* {{ ($json.churnSignals || []).join(', ') || 'none' }}\n*Developer replied:* {{ $json.hasDeveloperReply ? 'yes' : 'no' }}\n> {{ ($json.reviewBody || '').replace(/\\n+/g, ' ').slice(0, 600) }}\n{{ $json.reviewsPageUrl }}",
+        "text": "=:rotating_light: *Churn lead on {{ $json.appName || $json.appSlug }}* | {{ $json.rating }}★ | {{ $json.reviewDate || 'date unknown' }}\n*Merchant:* {{ $json.merchantName || 'Unknown' }}{{ $json.merchantCountry ? ' (' + $json.merchantCountry + ')' : '' }}{{ $json.tenureText ? ' | ' + $json.tenureText : '' }}\n*Signals:* {{ ($json.churnSignals || []).join(', ') || 'none' }}\n*Developer replied:* {{ $json.hasDeveloperReply ? 'yes' : 'no' }}\n> {{ ($json.reviewBody || '').replace(/\\n+/g, ' ').slice(0, 600) }}\n{{ $json.reviewsPageUrl }}",
         "otherOptions": {
           "includeLinkToWorkflow": false
         }
       },
-      "id": "4",
-      "name": "Post Churn Lead to Slack",
+      "id": "node-slack",
+      "name": "Send Churn Alert to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1020,
-        240
+        1100,
+        280
       ]
     }
   ],
   "connections": {
-    "Schedule Trigger": {
+    "Daily Schedule Trigger": {
       "main": [
         [
           {
-            "node": "Apify: Shopify App Store Scraper",
+            "node": "Fetch 1-2 Star Shopify Reviews via Apify",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Apify: Shopify App Store Scraper": {
+    "Fetch 1-2 Star Shopify Reviews via Apify": {
       "main": [
         [
           {
-            "node": "Is Churn Candidate",
+            "node": "Keep Churn Candidates Only",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is Churn Candidate": {
+    "Keep Churn Candidates Only": {
       "main": [
         [
           {
-            "node": "Post Churn Lead to Slack",
+            "node": "Send Churn Alert to Slack",
             "type": "main",
             "index": 0
           }

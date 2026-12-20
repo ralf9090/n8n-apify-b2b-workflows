@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Scrape Shopify App Store 1–2 Star Reviews &amp; Competitor Churn Leads (Python, n8n, Make)</title>
+  <meta name="description" content="Track competitor Shopify App Store pricing, ratings, and 1-2 star churn reviews daily in 4 seconds on 512 MB HTTP compute ($0.50/1K reviews). Includes Python, Node.js, n8n, and Make blueprints." />
+  <link rel="canonical" href="https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html" />
+  <meta property="og:title" content="How to Scrape Shopify App Store 1–2 Star Reviews &amp; Competitor Churn Leads" />
+  <meta property="og:description" content="Automated Shopify App Store review &amp; churn-signal monitoring at $0.50/1K reviews on 512 MB HTTP compute." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to Scrape Shopify App Store 1-2 Star Reviews and Competitor Churn Leads Automatically",
+    "description": "Monitor Shopify App Store apps, pricing plans, and 1-2 star churn candidate reviews using KioskLabs Shopify App Store Scraper on Apify.",
+    "datePublished": "2026-12-20",
+    "dateModified": "2026-12-20",
+    "author": { "@type": "Organization", "name": "KioskLabs" },
+    "mainEntityOfPage": "https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How fast and expensive is scraping Shopify App Store reviews?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "KioskLabs Shopify App Store Scraper runs in lightweight 512 MB HTTP mode (peak ~72 MB RAM), finishing a 10-review competitor check in about 4 seconds at $0.50 per 1,000 reviews."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I scrape only 1-star and 2-star reviews without paying for app metadata?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Set includeAppDetails: false, includeReviews: true, and reviewStarFilter: \"churn_1_to_2\" so you are only charged for review-scraped events."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a class="brand" href="./">KioskLabs Docs</a>
+      <div class="nav-links">
+        <a href="google-ads-transparency-scraper-guide.html">Google Ads</a>
+        <a href="tiktok-creative-center-top-ads-guide.html">TikTok Ads</a>
+        <a href="shopify-app-store-churn-reviews-guide.html">Shopify Churn</a>
+        <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <span class="badge">Technical Guide · Updated Dec 2026</span>
+    <h1>How to Scrape Shopify App Store 1–2★ Reviews &amp; Competitor Churn Leads</h1>
+    <p class="lead">
+      Turn public Shopify App Store 1-star and 2-star competitor reviews into daily product-gap intelligence and merchant churn alerts — running in ~4 seconds on <strong>512 MB HTTP compute</strong> at <strong>$0.50 / 1,000 reviews</strong>.
+    </p>
+    <div>
+      <a class="cta" href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-shopify">Try Actor on Apify ($5 Free Credit) ↗</a>
+      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/shopify-competitor-churn-leads-slack.n8n.json">Download n8n JSON</a>
+      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/shopify-churn-leads-slack.blueprint.json">Download Make Blueprint</a>
+    </div>
+
+    <h2>Built-in Churn Candidate Detection</h2>
+    <p>
+      Instead of dumping raw HTML, <a href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-shopify">kiosklabs/shopify-app-store-scraper</a> parses each review's star rating, merchant store name, country, app usage tenure, developer reply status, and automatically flags <code>isChurnCandidate: true</code> with extracted <code>churnSignals</code> (pricing hikes, unresponsive support, broken sync, switching intent).
+    </p>
+
+    <h2>1. cURL Quickstart (Reviews-Only Mode)</h2>
+    <pre><code>curl -X POST "https://api.apify.com/v2/acts/K8dbxvC63ovXWi6wk/run-sync-get-dataset-items?memory=512" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "apps": ["klaviyo-email-marketing", "omnisend"],
+    "includeAppDetails": false,
+    "includeReviews": true,
+    "maxReviewsPerApp": 10,
+    "reviewStarFilter": "churn_1_to_2",
+    "reviewSort": "newest",
+    "enrichDeveloperContacts": false
+  }'</code></pre>
+
+    <h2>2. Automate Daily Slack Alerts (n8n / Make.com)</h2>
+    <ul>
+      <li><strong>n8n:</strong> Import <code>https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/shopify-competitor-churn-leads-slack.n8n.json</code> and swap the competitor slugs.</li>
+      <li><strong>Make.com:</strong> Import <code>shopify-churn-leads-slack.blueprint.json</code> from our <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/tree/main/make-com">Make.com Blueprints folder</a>.</li>
+      <li><strong>Monthly cost:</strong> Checking 2 competitors daily (20 reviews/day = 600 reviews/month) costs roughly <strong>$0.30/month</strong>.</li>
+    </ul>
+
+    <h2>3. Use with Claude / Cursor via Apify MCP</h2>
+    <pre><code>https://mcp.apify.com/?actors=kiosklabs/shopify-app-store-scraper</code></pre>
+  </main>
+
+  <footer>
+    <a href="./">← All KioskLabs Guides</a> · <a href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-shopify">Shopify App Store Scraper on Apify</a>
+  </footer>
+</body>
+</html>

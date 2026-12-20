@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Scrape Google Ads Transparency Center Automatically (Python, n8n, Make &amp; MCP)</title>
+  <meta name="description" content="Step-by-step developer guide to scraping Google Ads Transparency Center by domain or Advertiser ID. Extract ad copy, unlisted YouTube video URLs, and landing pages with stateful onlyNewAds alerts at $1.50/1K." />
+  <link rel="canonical" href="https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-transparency-scraper-guide.html" />
+  <meta property="og:title" content="How to Scrape Google Ads Transparency Center Automatically (Python, n8n, Make &amp; MCP)" />
+  <meta property="og:description" content="Extract competitor Google Search, Display, and unlisted YouTube ads with zero proxies and flat $1.50/1K pricing." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-transparency-scraper-guide.html" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to Scrape Google Ads Transparency Center Automatically with Python, n8n, Make.com & MCP",
+    "description": "Extract competitor Google Search, Display, and unlisted YouTube ads using KioskLabs Google Ads Transparency Scraper on Apify with stateful onlyNewAds deduplication.",
+    "datePublished": "2026-12-20",
+    "dateModified": "2026-12-20",
+    "author": { "@type": "Organization", "name": "KioskLabs" },
+    "mainEntityOfPage": "https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-transparency-scraper-guide.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does Google Ads Transparency Center have an official API?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Google provides a public BigQuery dataset for political/EU DSA transparency, not a real-time REST API for commercial advertiser creatives. The KioskLabs Apify Actor queries Google Ads Transparency Center directly over HTTP without requiring login or headless browser overhead."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I avoid paying twice for the same competitor ads on scheduled runs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Set onlyNewAds: true and provide a stable monitorStoreName (for example weekly-competitor-watch). The Actor persists seen creative IDs in an Apify Key-Value Store and returns and charges only for brand-new ads."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are unlisted YouTube video URLs and creative details billed separately?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Setting includeCreativeDetails: true is included in the flat $1.50 per 1,000 ads rate with zero hidden creative-detail fees."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a class="brand" href="./">KioskLabs Docs</a>
+      <div class="nav-links">
+        <a href="google-ads-transparency-scraper-guide.html">Google Ads</a>
+        <a href="tiktok-creative-center-top-ads-guide.html">TikTok Ads</a>
+        <a href="shopify-app-store-churn-reviews-guide.html">Shopify Churn</a>
+        <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <span class="badge">Technical Guide · Updated Dec 2026</span>
+    <h1>How to Scrape Google Ads Transparency Center Automatically (Python, n8n, Make &amp; MCP)</h1>
+    <p class="lead">
+      Extract competitor Google Search, Display, and unlisted YouTube video creatives by domain or Advertiser ID (`AR...`) on lightweight 512 MB HTTP compute — with built-in <code>onlyNewAds</code> weekly deduplication and flat <strong>$1.50 / 1,000 ads</strong> all-inclusive pricing.
+    </p>
+    <div>
+      <a class="cta" href="https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-google-ads">Try Actor on Apify ($5 Free Credit) ↗</a>
+      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/google-ads-competitor-funnel-spy.n8n.json">Download n8n JSON</a>
+      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/google-ads-weekly-slack.blueprint.json">Download Make Blueprint</a>
+    </div>
+
+    <h2>Why Lightweight HTTP Matters for Google Ads Transparency</h2>
+    <p>
+      Many scrapers spin up heavy 4 GB headless Chrome containers to render <code>adstransparency.google.com</code>, causing slow runs and frequent timeouts.
+      <a href="https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-google-ads">kiosklabs/google-ads-transparency-scraper</a> runs directly over Google's Transparency RPC endpoints at <strong>512 MB RAM</strong> (measured peak ~71 MB), extracting 5–20 enriched ads in ~15–20 seconds with streaming timeout protection.
+    </p>
+
+    <div class="callout">
+      <strong>All-Inclusive Pricing ($1.50 / 1,000 ads):</strong> Creative details (<code>includeCreativeDetails: true</code>), decoded unlisted YouTube video URLs, landing page URLs, and ad copy snippets are included at no additional event charge. You only pay extra if you opt into <code>analyzeLandingPage: true</code> ($0.01 per analyzed landing page).
+    </div>
+
+    <h2>1. Python Quickstart (Zero External Dependencies)</h2>
+    <p>Save this script as <code>google_ads_monitor.py</code> and pass one or more competitor domains. Using <code>onlyNewAds: true</code> ensures repeat cron runs return only brand-new creatives.</p>
+    <pre><code>import json, os, sys, urllib.request
+
+ACTOR_ID = "tsdhsrhZaEXwJh6uQ"
+TOKEN = os.environ["APIFY_TOKEN"]
+
+payload = {
+    "domains": sys.argv[1:] or ["hubspot.com"],
+    "region": "US",
+    "maxAdsPerTarget": 20,
+    "includeCreativeDetails": True,
+    "analyzeLandingPage": False,
+    "onlyNewAds": True,
+    "monitorStoreName": "weekly-google-ads-watch"
+}
+
+req = urllib.request.Request(
+    f"https://api.apify.com/v2/acts/{ACTOR_ID}/run-sync-get-dataset-items?memory=512",
+    data=json.dumps(payload).encode("utf-8"),
+    method="POST",
+    headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"},
+)
+
+with urllib.request.urlopen(req, timeout=180) as resp:
+    ads = json.loads(resp.read().decode("utf-8"))
+
+for ad in ads:
+    print(ad.get("advertiserName"), "|", ad.get("format"), "|", ad.get("youtubeVideoUrl") or ad.get("landingPageUrl"))</code></pre>
+
+    <h2>2. Sample Structured JSON Output</h2>
+    <pre><code>{
+  "adId": "CR12345678901234567890",
+  "advertiserId": "AR09876543210987654321",
+  "advertiserName": "Hubspot, Inc.",
+  "domain": "hubspot.com",
+  "format": "VIDEO",
+  "status": "ACTIVE",
+  "daysRunning": 18,
+  "firstShownAt": "2026-12-02T00:00:00.000Z",
+  "lastShownAt": "2026-12-20T00:00:00.000Z",
+  "youtubeVideoUrl": "https://www.youtube.com/watch?v=...",
+  "landingPageUrl": "https://www.hubspot.com/products/crm",
+  "adCopySnippets": ["Grow Better with HubSpot CRM"],
+  "transparencyUrl": "https://adstransparency.google.com/advertiser/AR.../creative/CR..."
+}</code></pre>
+
+    <h2>3. Automate Weekly Slack Alerts in n8n or Make.com</h2>
+    <ul>
+      <li><strong>n8n (1-Click Import):</strong> Open n8n → <code>...</code> → <strong>Import from URL</strong> → paste <code>https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/google-ads-competitor-funnel-spy.n8n.json</code>.</li>
+      <li><strong>Make.com (Blueprint Import):</strong> Import <code>google-ads-weekly-slack.blueprint.json</code> from our <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/tree/main/make-com">Make.com Blueprints folder</a>.</li>
+      <li><strong>Cost estimate:</strong> Monitoring 3 competitors weekly (~15 new ads/week = 60 ads/month) costs roughly <strong>$0.09/month</strong> — comfortably inside Apify's free $5/month starter credit.</li>
+    </ul>
+
+    <h2>4. Query Google Ads Directly from Claude or Cursor via MCP</h2>
+    <p>Add Apify's official MCP endpoint to your MCP config and ask your AI assistant: <em>"Fetch the latest 10 active Google video ads for hubspot.com and summarize their main hooks."</em></p>
+    <pre><code>https://mcp.apify.com/?actors=kiosklabs/google-ads-transparency-scraper</code></pre>
+
+    <h2>Frequently Asked Questions</h2>
+    <h3>Can I filter ads launched after a specific date?</h3>
+    <p>Yes. Pass an ISO date string in <code>sinceDate</code> (e.g., <code>"2026-12-01"</code>) to filter out older creatives alongside or instead of <code>onlyNewAds: true</code>.</p>
+    <h3>Should I pass a domain or an Advertiser ID (`AR...`)?</h3>
+    <p>Domains work immediately (e.g. <code>"shopify.com"</code>). If a brand operates multiple legal entities on Google Ads, copy the exact <code>AR...</code> ID from <code>adstransparency.google.com</code> and pass it in <code>advertiserIds</code> for 100% deterministic matching.</p>
+  </main>
+
+  <footer>
+    <a href="./">← All KioskLabs Guides</a> · <a href="https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-google-ads">Google Ads Transparency Scraper on Apify</a>
+  </footer>
+</body>
+</html>

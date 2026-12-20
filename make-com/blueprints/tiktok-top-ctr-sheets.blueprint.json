@@ -1,0 +1,105 @@
+{
+  "name": "KioskLabs: Weekly TikTok Creative Center Top CTR Ads to Google Sheets",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": false,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/Oi9mZBilDUzOcKayY/run-sync-get-dataset-items?memory=1024",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer YOUR_APIFY_API_TOKEN"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "contentType": "application/json",
+        "data": "{\n  \"countries\": [\"US\"],\n  \"period\": \"7\",\n  \"sortBy\": \"ctr\",\n  \"maxAdsPerCountry\": 15,\n  \"includeAdDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": true,\n  \"monitorStoreName\": \"make-tiktok-top-hooks\"\n}",
+        "timeout": 300
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Fetch TikTok Top CTR Ads (KioskLabs Apify)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Iterate Winning TikTok Ads"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {},
+      "filter": {
+        "name": "Conversion Campaigns Only",
+        "conditions": [
+          [
+            {
+              "a": "{{2.objectiveKey}}",
+              "b": "campaign_objective_conversion",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "values": {
+          "0": "{{2.scrapedAt}}",
+          "1": "{{2.adId}}",
+          "2": "{{2.brandName}}",
+          "3": "{{2.adTitle}}",
+          "4": "{{2.ctr}}",
+          "5": "{{2.likes}}",
+          "6": "{{2.durationSeconds}}",
+          "7": "{{2.landingPageUrl}}",
+          "8": "{{2.videoUrl}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Append Ad Row to Google Sheet"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

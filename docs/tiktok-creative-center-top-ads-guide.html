@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Export TikTok Creative Center Top CTR Ads &amp; MP4 URLs (Python, n8n, Make)</title>
+  <meta name="description" content="Automated guide to scraping TikTok Creative Center Top Ads by country, period, and CTR. Extract direct MP4 video links, likes, duration, and landing URLs into Google Sheets with onlyNewAds tracking." />
+  <link rel="canonical" href="https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html" />
+  <meta property="og:title" content="How to Export TikTok Creative Center Top CTR Ads &amp; MP4 URLs (Python, n8n, Make)" />
+  <meta property="og:description" content="Build a weekly TikTok creative research pipeline with CTR signals, direct MP4 URLs, and stateful deduplication." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to Export TikTok Creative Center Top CTR Ads and Direct MP4 URLs Automatically",
+    "description": "Scrape TikTok Creative Center Top Ads by country, objective, and CTR into Google Sheets using Apify, n8n, Make.com, or Python.",
+    "datePublished": "2026-12-20",
+    "dateModified": "2026-12-20",
+    "author": { "@type": "Organization", "name": "KioskLabs" },
+    "mainEntityOfPage": "https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does the TikTok Creative Center scraper return playable MP4 video URLs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Each extracted ad includes direct TikTok CDN MP4 video URLs alongside CTR, likes, comments, shares, duration, objective, and landing page URL."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need a TikTok cookie to scrape Top Ads?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No cookie is required to fetch the top 20 public ads per ranking filter. Supplying an optional session cookie only unlocks deeper pagination beyond the public top-20 cap."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a class="brand" href="./">KioskLabs Docs</a>
+      <div class="nav-links">
+        <a href="google-ads-transparency-scraper-guide.html">Google Ads</a>
+        <a href="tiktok-creative-center-top-ads-guide.html">TikTok Ads</a>
+        <a href="shopify-app-store-churn-reviews-guide.html">Shopify Churn</a>
+        <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <span class="badge">Technical Guide · Updated Dec 2026</span>
+    <h1>How to Export TikTok Creative Center Top CTR Ads &amp; MP4 URLs Automatically</h1>
+    <p class="lead">
+      Replace manual TikTok Creative Center scrolling with an automated weekly pipeline that extracts top-CTR conversion creatives, direct MP4 links, and landing pages into Google Sheets, Notion, or your AI brief generator.
+    </p>
+    <div>
+      <a class="cta" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-tiktok">Try Actor on Apify ($5 Free Credit) ↗</a>
+      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-winning-hooks-spy.n8n.json">Download n8n JSON</a>
+      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/tiktok-top-ctr-sheets.blueprint.json">Download Make Blueprint</a>
+    </div>
+
+    <h2>What Data You Get per Ad</h2>
+    <ul>
+      <li><strong>Performance signals:</strong> <code>ctr</code>, <code>likes</code>, <code>comments</code>, <code>shares</code>, <code>durationSeconds</code>, <code>objectiveKey</code>.</li>
+      <li><strong>Direct creative assets:</strong> Playable TikTok CDN MP4 <code>videoUrl</code>, cover image, and <code>landingPageUrl</code>.</li>
+      <li><strong>Stateful weekly deduplication:</strong> Enable <code>onlyNewAds: true</code> + <code>monitorStoreName</code> so scheduled runs append only brand-new winning ads to your spreadsheet.</li>
+    </ul>
+
+    <h2>1. Node.js 18+ Quickstart (Zero Dependencies)</h2>
+    <pre><code>const res = await fetch(
+  'https://api.apify.com/v2/acts/Oi9mZBilDUzOcKayY/run-sync-get-dataset-items?memory=1024',
+  {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.APIFY_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      countries: ['US'],
+      period: '7',
+      sortBy: 'ctr',
+      maxAdsPerCountry: 15,
+      includeAdDetails: true,
+      analyzeLandingPage: false,
+      onlyNewAds: true,
+      monitorStoreName: 'weekly-tiktok-us-ctr',
+    }),
+  },
+);
+
+const ads = await res.json();
+for (const ad of ads) {
+  console.log({ id: ad.adId, ctr: ad.ctr, likes: ad.likes, mp4: ad.videoUrl });
+}</code></pre>
+
+    <h2>2. Connect to Google Sheets via n8n or Make.com</h2>
+    <p>
+      Both templates filter for <code>campaign_objective_conversion</code> so brand-awareness fluff is ignored and your creative strategists only see conversion-tested hooks:
+    </p>
+    <ul>
+      <li><strong>n8n:</strong> Import <code>https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-winning-hooks-spy.n8n.json</code> and attach your Apify Header Auth + Google Sheets OAuth2 credentials.</li>
+      <li><strong>Make.com:</strong> Import <code>tiktok-top-ctr-sheets.blueprint.json</code> from our <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/tree/main/make-com">Make.com Blueprints folder</a>.</li>
+      <li><strong>Pricing:</strong> <code>$2.00 / 1,000 ads</code>. Pulling 15 new ads per week (~60/month) costs about <strong>$0.12/month</strong>.</li>
+    </ul>
+
+    <h2>3. Use with Claude / Cursor via Apify MCP</h2>
+    <pre><code>https://mcp.apify.com/?actors=kiosklabs/tiktok-creative-center-scraper</code></pre>
+  </main>
+
+  <footer>
+    <a href="./">← All KioskLabs Guides</a> · <a href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-tiktok">TikTok Creative Center Top Ads Scraper on Apify</a>
+  </footer>
+</body>
+</html>
