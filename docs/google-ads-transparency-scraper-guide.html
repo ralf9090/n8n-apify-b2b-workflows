@@ -71,10 +71,12 @@
 
   <main>
     <span class="badge">Technical Guide · Updated Dec 2026</span>
-    <h1>How to Scrape Google Ads Transparency Center Automatically (Python, n8n, Make &amp; MCP)</h1>
-    <p class="lead">
-      Extract competitor Google Search, Display, and unlisted YouTube video creatives by domain or Advertiser ID (`AR...`) on lightweight 512 MB HTTP compute — with built-in <code>onlyNewAds</code> weekly deduplication and flat <strong>$1.50 / 1,000 ads</strong> all-inclusive pricing.
-    </p>
+    <h1>How to find a competitor’s Google video ads by domain</h1>
+    <p class="lead">A US search for hubspot.com returned five ads. Four named HubSpot as the advertiser. One video was first seen on June 29 and last seen on December 20, 2026, a span of 174 days. Check the advertiser name before adding any ad to your shortlist.</p>
+    <div><a class="cta" href="https://apify.com/kiosklabs/google-ads-transparency-scraper/examples/find-competitor-google-video-ads?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=example-1">Find Google video ads</a>
+      <a class="cta secondary" href="https://apify.com/kiosklabs/google-ads-transparency-scraper/examples/find-long-running-google-ads?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=example-2">Filter for 30+ days</a>
+      </div>
+    <p>Preview the inputs on Apify. Running an example may incur charges.</p>
     <div>
       <a class="cta" href="https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-google-ads">Try Actor on Apify ($5 Free Credit) ↗</a>
       <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/google-ads-competitor-funnel-spy.n8n.json">Download n8n JSON</a>
@@ -121,21 +123,17 @@ with urllib.request.urlopen(req, timeout=180) as resp:
 for ad in ads:
     print(ad.get("advertiserName"), "|", ad.get("format"), "|", ad.get("youtubeVideoUrl") or ad.get("landingPageUrl"))</code></pre>
 
-    <h2>2. Sample Structured JSON Output</h2>
+    <h2>2. HubSpot video ad · selected fields from December 20, 2026</h2>
+    <p>The dates show the first and last sightings. Continuous delivery, spend and profit are unknown.</p>
     <pre><code>{
-  "adId": "CR12345678901234567890",
-  "advertiserId": "AR09876543210987654321",
+  "creativeId": "CR02085961376810926081",
   "advertiserName": "Hubspot, Inc.",
-  "domain": "hubspot.com",
   "format": "VIDEO",
-  "status": "ACTIVE",
-  "daysRunning": 18,
-  "firstShownAt": "2026-12-02T00:00:00.000Z",
-  "lastShownAt": "2026-12-20T00:00:00.000Z",
-  "youtubeVideoUrl": "https://www.youtube.com/watch?v=...",
-  "landingPageUrl": "https://www.hubspot.com/products/crm",
-  "adCopySnippets": ["Grow Better with HubSpot CRM"],
-  "transparencyUrl": "https://adstransparency.google.com/advertiser/AR.../creative/CR..."
+  "daysRunning": 174,
+  "firstShown": "2026-06-29T21:00:29.000Z",
+  "lastShown": "2026-12-20T18:27:23.000Z",
+  "transparencyUrl": "https://adstransparency.google.com/advertiser/AR10072600183532683265/creative/CR02085961376810926081?region=US",
+  "region": "US"
 }</code></pre>
 
     <h2>3. Automate Weekly Slack Alerts in n8n or Make.com</h2>

@@ -63,16 +63,52 @@
 
   <main>
     <span class="badge">Technical Guide · Updated Dec 2026</span>
-    <h1>How to Export TikTok Creative Center Top CTR Ads &amp; MP4 URLs Automatically</h1>
-    <p class="lead">
-      Replace manual TikTok Creative Center scrolling with an automated weekly pipeline that extracts top-CTR conversion creatives, direct MP4 links, and landing pages into Google Sheets, Notion, or your AI brief generator.
-    </p>
+    <h1>How to compare TikTok Top Ads by CTR and video length</h1>
+    <p class="lead">In a US sample of five TikTok Top Ads on December 20, 2026, a 74.9-second clip had the highest reported CTR. The shortest clip lasted 10 seconds. Compare their openings before testing two lengths with the same offer and audience.</p>
+    <div><a class="cta" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper/examples/compare-tiktok-top-ads-by-ctr?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=example-3">Compare US ads by CTR</a>
+      <a class="cta secondary" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper/examples/study-tiktok-six-second-openings?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=example-4">Explore six-second view rates</a>
+      </div>
+    <p>Preview the inputs on Apify. Running an example may incur charges.</p>
     <div>
       <a class="cta" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-tiktok">Try Actor on Apify ($5 Free Credit) ↗</a>
       <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-winning-hooks-spy.n8n.json">Download n8n JSON</a>
       <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/tiktok-top-ctr-sheets.blueprint.json">Download Make Blueprint</a>
     </div>
 
+    <h2>Five US ads from the 30-day ranking</h2>
+    <p>CTR values are shown as returned. The ads differ in subject and audience, so this sample cannot establish the effect of duration.</p>
+    <pre><code>[
+  {
+    "adId": "7709770013348102152",
+    "durationSeconds": 74.934,
+    "ctr": 0.09,
+    "likes": 20017
+  },
+  {
+    "adId": "7710268035832102920",
+    "durationSeconds": 64.134,
+    "ctr": 0.08,
+    "likes": 817
+  },
+  {
+    "adId": "7716757435092254727",
+    "durationSeconds": 13.028,
+    "ctr": 0.06,
+    "likes": 374
+  },
+  {
+    "adId": "7716820782378729490",
+    "durationSeconds": 10.01,
+    "ctr": 0.06,
+    "likes": 170
+  },
+  {
+    "adId": "7035963106048606210",
+    "durationSeconds": 43.418,
+    "ctr": 0.06,
+    "likes": 549
+  }
+]</code></pre>
     <h2>What Data You Get per Ad</h2>
     <ul>
       <li><strong>Performance signals:</strong> <code>ctr</code>, <code>likes</code>, <code>comments</code>, <code>shares</code>, <code>durationSeconds</code>, <code>objectiveKey</code>.</li>
