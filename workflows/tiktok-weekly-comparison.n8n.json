@@ -1,0 +1,383 @@
+{
+  "name": "Compare weekly TikTok Top Ads CTR with Apify and Google Sheets",
+  "nodes": [
+    {
+      "name": "Start here",
+      "id": "1077e022-8361-59eb-8268-0e3c8bbff2e0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -200
+      ],
+      "parameters": {
+        "width": 550,
+        "height": 760,
+        "color": 1,
+        "content": "## Compare TikTok Top Ads in Google Sheets\n\n### How it works\nUse the manual example first. It compares two fictional weeks without credentials or network calls. Every Friday at 10:00 the scheduled branch reads your history and samples up to 20 US Top Ads from TikTok Creative Center via Apify. Each row compares the reported CTR with the last earlier week containing the same ad in the same market and ranking.\n\n### Setup\n1. Create a blank tab named Weekly. Copy the header row from the Sheet columns note into A1 and split by comma.\n2. Replace the example document ID in both Google Sheets nodes and point them to that tab in the same document.\n3. Attach an Apify Header Auth credential to Sample Top Ads. Set Authorization to Bearer followed by a space and your token.\n4. Review [Actor pricing](https://apify.com/kiosklabs/tiktok-creative-center-scraper) and the schedule timezone before publishing. Scheduled samples can incur charges for repeat results too.\n\n### Customization\nEdit countries, period or sortBy in the request. Keep onlyNewAds off for comparison. Use a separate tab when changing industry or objective filters."
+      }
+    },
+    {
+      "name": "Weekly sample",
+      "id": "5690ff7f-0852-520d-96f8-4eb178c18385",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -150
+      ],
+      "parameters": {
+        "width": 720,
+        "height": 360,
+        "color": 5,
+        "content": "### 1. Read history and sample ads\nOne request per run. Set the same document in both Sheets nodes. A network error stops the run before writing."
+      }
+    },
+    {
+      "name": "Offline example",
+      "id": "a1860a5d-22c4-5c87-b32f-fbe6270abd75",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        280
+      ],
+      "parameters": {
+        "width": 720,
+        "height": 320,
+        "color": 7,
+        "content": "### 2. Try the manual route\nRun the demo and inspect Preview. Expect one returning ad and one first observation. A third input is a duplicate."
+      }
+    },
+    {
+      "name": "Compare and route",
+      "id": "705659f3-ac0b-56ba-be7d-57c3a1bbfc85",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        750,
+        -150
+      ],
+      "parameters": {
+        "width": 510,
+        "height": 490,
+        "color": 6,
+        "content": "### 3. Compare raw CTR\nA blank change means no comparable value. The first week creates a baseline. No brand is inferred from a host."
+      }
+    },
+    {
+      "name": "Write safely",
+      "id": "d877098e-4666-5b8b-ae93-85ed6b3e2d65",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1290,
+        -150
+      ],
+      "parameters": {
+        "width": 360,
+        "height": 360,
+        "color": 3,
+        "content": "### 4. Save weekly observations\nMatch by rowKey. Repeating a week updates matching rows. Avoid concurrent runs."
+      }
+    },
+    {
+      "name": "Sheet columns",
+      "id": "c64acfd1-f679-54c7-af68-4f1956eaab0c",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        750,
+        630
+      ],
+      "parameters": {
+        "width": 920,
+        "height": 215,
+        "color": 4,
+        "content": "### Sheet columns\nCopy this line into Weekly and split on commas.\n\nrowKey,weekUTC,creativeKey,objective,observation,previousWeek,ctr,previousCtr,change,seconds,brand,destinationHost,caption,landingPage,video,detailStatus,detailIssue,review"
+      }
+    },
+    {
+      "name": "Friday review",
+      "id": "2ab1e318-92f5-5fee-887b-852f01e281d8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        60,
+        15
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                5
+              ],
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Read weekly history",
+      "id": "0710545d-510d-5881-b887-3d8e390fd6d6",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        280,
+        15
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Weekly"
+        },
+        "operation": "read",
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Sample Top Ads",
+      "id": "a381a013-04b2-5c14-8b4b-acffbbee06c9",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        510,
+        15
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/Oi9mZBilDUzOcKayY/run-sync-get-dataset-items?memory=1024",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"countries\": [\n    \"US\"\n  ],\n  \"period\": \"7\",\n  \"sortBy\": \"ctr\",\n  \"maxAdsPerCountry\": 20,\n  \"includeAdDetails\": true,\n  \"analyzeLandingPage\": false,\n  \"onlyNewAds\": false\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Run offline example",
+      "id": "ff403584-2b9d-5fa3-91a0-8485a43d4f10",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        120,
+        420
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Sample two weeks",
+      "id": "1f6261e4-1e40-53a3-8d48-60906b157232",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        430,
+        420
+      ],
+      "parameters": {
+        "jsCode": "const a={adId:'7700000000000000001',country:'US',periodDays:7,rankedBy:'ctr',ctr:0.09,brandName:'Example',adTitle:'Weekend offer',advertiserDomain:'example.org',landingPageUrl:'https://example.org',durationSeconds:16,detailStatus:'ok',objectiveKey:'campaign_objective_traffic'};\nconst b={...a,adId:'7700000000000000002',ctr:0.04,adTitle:'Demo creative',brandName:null,advertiserDomain:null,landingPageUrl:null,detailStatus:'unavailable',detailIssue:'http_503'};\nreturn [{json:{history:[{creativeKey:'US/7/ctr/ad-'+a.adId,weekUTC:'2026-12-14',ctr:0.06}],ads:[a,b,b]}}];"
+      }
+    },
+    {
+      "name": "Compare observations",
+      "id": "862654b3-67de-5975-be47-fe8ae148ea7c",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        810,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// Match only identical markets, windows and rankings. Keep long IDs as text.\nconst demo = $('Sample two weeks').isExecuted;\nconst incoming = $input.all().map(item=>item.json);\nconst history = demo ? incoming[0].history : $('Read weekly history').all().map(i=>i.json);\nconst ads = demo ? incoming[0].ads : incoming;\nconst now = demo ? new Date('2026-12-25T10:00:00Z') : new Date();\nnow.setUTCDate(now.getUTCDate() - (now.getUTCDay()+6)%7);\nconst week = now.toISOString().slice(0,10);\nconst num = v => (typeof v==='number' || (typeof v==='string' && v.trim())) && Number.isFinite(Number(v)) ? Number(v) : null;\nconst safe = v => String(v??'').replace(/^([\\s]*[=+@-])/, \"'$1\").slice(0,1200);\nconst url = v => /^https?:\\/\\/[^\\s]+$/i.test(String(v??'')) ? String(v) : '';\nconst last = new Map();\nfor (const h of history) {\n  if (!h.creativeKey || !/^\\d{4}-\\d\\d-\\d\\d$/.test(h.weekUTC) || h.weekUTC>=week) continue;\n  if (!last.has(h.creativeKey) || last.get(h.creativeKey).weekUTC<h.weekUTC) last.set(h.creativeKey,h);\n}\nconst out = new Map();\nfor (const ad of ads) {\n  if(typeof ad.adId!=='string' || !/^\\d+$/.test(ad.adId) || !/^[A-Z]{2}$/.test(ad.country) ||\n      ![7,30,180].includes(Number(ad.periodDays)) || !/^[a-z0-9_]+$/.test(ad.rankedBy||'')) {\n    throw new Error('Empty or invalid ad sample. Check the Apify run before retrying.');\n  }\n  const creativeKey = [ad.country,ad.periodDays,ad.rankedBy,'ad-'+ad.adId].join('/');\n  const rowKey = week+'/'+creativeKey;\n  if (out.has(rowKey)) continue;\n  const prev = last.get(creativeKey);\n  const ctr = num(ad.ctr), before = num(prev?.ctr);\n  const delta = ctr===null || before===null ? '' : Number((ctr-before).toFixed(8));\n  const status = ad.detailStatus || 'unknown';\n  out.set(rowKey,{json:{rowKey,weekUTC:week,creativeKey,objective:safe(ad.objectiveKey),\n    observation:prev?'seen before':'first seen',previousWeek:prev?.weekUTC||'',\n    ctr:ctr??'',previousCtr:before??'',change:delta,seconds:num(ad.durationSeconds)??'',\n    brand:safe(ad.brandName),destinationHost:safe(ad.advertiserDomain),caption:safe(ad.adTitle),\n    landingPage:url(ad.landingPageUrl),video:url(ad.videoUrl),\n    detailStatus:safe(status),detailIssue:safe(ad.detailIssue),\n    review:status==='unavailable'?'Check detail response':!url(ad.landingPageUrl)?'No destination reported':'Ready to review'}});\n}\nif (!out.size) throw new Error('No ad rows. History unchanged.');\nreturn [...out.values()].sort((a,b)=>(b.json.ctr??-Infinity)-(a.json.ctr??-Infinity));\n"
+      }
+    },
+    {
+      "name": "Demo route?",
+      "id": "20a3d695-c762-5c29-88df-bf2afdf72fe2",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1060,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "79255f79-9270-44a8-8aa4-1128d0c73175",
+              "leftValue": "={{ $('Sample two weeks').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Preview",
+      "id": "badbbe8e-b64f-572e-8935-03a485079250",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1430,
+        -320
+      ],
+      "parameters": {
+        "jsCode": "return $input.all();"
+      }
+    },
+    {
+      "name": "Write weekly report",
+      "id": "4a559cdb-09b1-52f5-8ebf-e77a0f854e32",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1410,
+        15
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Weekly"
+        },
+        "operation": "appendOrUpdate",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "rowKey"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Friday review": {
+      "main": [
+        [
+          {
+            "node": "Read weekly history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read weekly history": {
+      "main": [
+        [
+          {
+            "node": "Sample Top Ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Top Ads": {
+      "main": [
+        [
+          {
+            "node": "Compare observations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare observations": {
+      "main": [
+        [
+          {
+            "node": "Demo route?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo route?": {
+      "main": [
+        [
+          {
+            "node": "Preview",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write weekly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run offline example": {
+      "main": [
+        [
+          {
+            "node": "Sample two weeks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample two weeks": {
+      "main": [
+        [
+          {
+            "node": "Compare observations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

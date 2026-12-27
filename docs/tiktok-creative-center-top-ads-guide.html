@@ -3,49 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How to Export TikTok Creative Center Top CTR Ads &amp; MP4 URLs (Python, n8n, Make)</title>
-  <meta name="description" content="Automated guide to scraping TikTok Creative Center Top Ads by country, period, and CTR. Extract direct MP4 video links, likes, duration, and landing URLs into Google Sheets with onlyNewAds tracking." />
+  <title>Export TikTok Creative Center Top Ads to Google Sheets with n8n</title>
+  <meta name="description" content="Try a free offline n8n example, then track US TikTok Top Ads weekly in Google Sheets. Compare reported CTR, video length and destinations across campaign objectives." />
   <link rel="canonical" href="https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html" />
-  <meta property="og:title" content="How to Export TikTok Creative Center Top CTR Ads &amp; MP4 URLs (Python, n8n, Make)" />
-  <meta property="og:description" content="Build a weekly TikTok creative research pipeline with CTR signals, direct MP4 URLs, and stateful deduplication." />
+  <meta property="og:title" content="Export TikTok Creative Center Top Ads to Google Sheets with n8n" />
+  <meta property="og:description" content="Try a free offline n8n example, then track US TikTok Top Ads weekly in Google Sheets. Compare reported CTR, video length and destinations across campaign objectives." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html" />
   <link rel="stylesheet" href="style.css" />
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    "headline": "How to Export TikTok Creative Center Top CTR Ads and Direct MP4 URLs Automatically",
-    "description": "Scrape TikTok Creative Center Top Ads by country, objective, and CTR into Google Sheets using Apify, n8n, Make.com, or Python.",
-    "datePublished": "2026-12-20",
-    "dateModified": "2026-12-20",
-    "author": { "@type": "Organization", "name": "KioskLabs" },
-    "mainEntityOfPage": "https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html"
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Export TikTok Creative Center Top Ads to Google Sheets with n8n",
+  "description": "Try a free offline n8n example, then track US TikTok Top Ads weekly in Google Sheets. Compare reported CTR, video length and destinations across campaign objectives.",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-28",
+  "author": {
+    "@type": "Organization",
+    "name": "KioskLabs"
+  },
+  "mainEntityOfPage": "https://ralf9090.github.io/n8n-apify-b2b-workflows/tiktok-creative-center-top-ads-guide.html"
+}
   </script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Does the TikTok Creative Center scraper return playable MP4 video URLs?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Each extracted ad includes direct TikTok CDN MP4 video URLs alongside CTR, likes, comments, shares, duration, objective, and landing page URL."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Do I need a TikTok cookie to scrape Top Ads?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No cookie is required to fetch the top 20 public ads per ranking filter. Supplying an optional session cookie only unlocks deeper pagination beyond the public top-20 cap."
-        }
+{
+  "@type": "FAQPage",
+  "@context": "https://schema.org",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why keep onlyNewAds off?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A returning ad needs a second observation for comparison. Filtering out previously seen ads would remove those observations."
       }
-    ]
-  }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a missing brand mean the ad failed?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "TikTok may omit the brand even when details load. Check detailStatus and the destination host separately. Video links can expire."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does a blank change mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The ad has no earlier comparable observation or one of the two CTR values is missing. A measured zero is kept."
+      }
+    }
+  ]
+}
   </script>
 </head>
 <body>
@@ -63,60 +74,35 @@
 
   <main>
     <span class="badge">Technical Guide · Updated Dec 2026</span>
-    <h1>How to compare TikTok Top Ads by CTR and video length</h1>
-    <p class="lead">In a US sample of five TikTok Top Ads on December 20, 2026, a 74.9-second clip had the highest reported CTR. The shortest clip lasted 10 seconds. Compare their openings before testing two lengths with the same offer and audience.</p>
+    <h1>Export TikTok Creative Center Top Ads to Google Sheets with n8n</h1>
+    <p class="lead">Which ads appeared again this week? Every Friday, this workflow samples up to 20 US Top Ads ranked by click-through rate (CTR) over seven days. It saves each ad alongside its last recorded CTR, video length and destination when available.</p>
+    <p><a class="cta" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-weekly-comparison.n8n.json">Download n8n workflow</a>
+    <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/n8n-creator-submissions/tiktok/Weekly.csv">Get the Sheets header</a></p>
+    <h2>Try the offline example</h2>
+    <p>Import the JSON in n8n and run <strong>Run offline example</strong>. Open Preview. Two fictional ads remain after the workflow removes a duplicate. No account connections or paid requests are needed for this example.</p>
+    <table><caption>Example output in raw CTR units</caption>
+      <thead><tr><th>Observation</th><th>Previous CTR</th><th>CTR</th><th>Change</th></tr></thead>
+      <tbody><tr><td>Seen before</td><td>0.06</td><td>0.09</td><td>+0.03</td></tr>
+      <tr><td>First seen</td><td>—</td><td>0.04</td><td>—</td></tr></tbody></table>
+    <p>First seen means the ad entered your sample. It could have launched earlier. Compare the openings of returning ads with similar objectives before deciding what to test. A CTR increase alone cannot tell you whether a campaign was profitable.</p>
+    <h2>Set up the weekly export</h2>
+    <ol>
+      <li>Import Weekly.csv into a blank Google Sheets tab named <strong>Weekly</strong>. Leave the headers in row 1.</li>
+      <li>Connect both Sheets nodes and replace the placeholder document ID in both. Match on <code>rowKey</code> and keep RAW formatting.</li>
+      <li>In Sample Top Ads, select an n8n Header Auth credential. Use <code>Authorization</code> as the name and <code>Bearer YOUR_APIFY_TOKEN</code> as the value. Store the token in credentials only.</li>
+      <li>Check your n8n timezone and Apify pricing before activating the Friday 10 am schedule. At $2 per 1,000 ads, four runs of 20 ads each cost $0.16 in ad events. Repeat ads count. Your plan may differ. Landing page analysis is off.</li>
+    </ol>
+    <a class="cta" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=tiktok-weekly">Check pricing and try the Apify Actor</a>
+    <h2>How to compare returning ads</h2>
+    <p>The first run creates a baseline. The next run matches the ad ID, market, time window and ranking to the latest earlier week where that ad appeared. Check previousWeek for gaps. Weeks start on Monday UTC. Reruns update matching rows within the week. Use a separate tab if you change industry or objective filters.</p>
+    <p>In a separate US sample of 20 ads over 30 days, nine targeted conversions, five traffic, four lead generation, one reach and one video views. The <a href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-winning-hooks-spy.n8n.json">conversion-only workflow</a> would keep nine. The weekly workflow includes all objectives.</p>
+    <h2>Explore two Apify examples</h2>
     <div><a class="cta" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper/examples/compare-tiktok-top-ads-by-ctr?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=example-3">Compare US ads by CTR</a>
       <a class="cta secondary" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper/examples/study-tiktok-six-second-openings?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=example-4">Explore six-second view rates</a>
       </div>
-    <p>Preview the inputs on Apify. Running an example may incur charges.</p>
-    <div>
-      <a class="cta" href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-tiktok">Try Actor on Apify ($5 Free Credit) ↗</a>
-      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-winning-hooks-spy.n8n.json">Download n8n JSON</a>
-      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/tiktok-top-ctr-sheets.blueprint.json">Download Make Blueprint</a>
-    </div>
-
-    <h2>Five US ads from the 30-day ranking</h2>
-    <p>CTR values are shown as returned. The ads differ in subject and audience, so this sample cannot establish the effect of duration.</p>
-    <pre><code>[
-  {
-    "adId": "7709770013348102152",
-    "durationSeconds": 74.934,
-    "ctr": 0.09,
-    "likes": 20017
-  },
-  {
-    "adId": "7710268035832102920",
-    "durationSeconds": 64.134,
-    "ctr": 0.08,
-    "likes": 817
-  },
-  {
-    "adId": "7716757435092254727",
-    "durationSeconds": 13.028,
-    "ctr": 0.06,
-    "likes": 374
-  },
-  {
-    "adId": "7716820782378729490",
-    "durationSeconds": 10.01,
-    "ctr": 0.06,
-    "likes": 170
-  },
-  {
-    "adId": "7035963106048606210",
-    "durationSeconds": 43.418,
-    "ctr": 0.06,
-    "likes": 549
-  }
-]</code></pre>
-    <h2>What Data You Get per Ad</h2>
-    <ul>
-      <li><strong>Performance signals:</strong> <code>ctr</code>, <code>likes</code>, <code>comments</code>, <code>shares</code>, <code>durationSeconds</code>, <code>objectiveKey</code>.</li>
-      <li><strong>Direct creative assets:</strong> Playable TikTok CDN MP4 <code>videoUrl</code>, cover image, and <code>landingPageUrl</code>.</li>
-      <li><strong>Stateful weekly deduplication:</strong> Enable <code>onlyNewAds: true</code> + <code>monitorStoreName</code> so scheduled runs append only brand-new winning ads to your spreadsheet.</li>
-    </ul>
-
-    <h2>1. Node.js 18+ Quickstart (Zero Dependencies)</h2>
+    <p>Running either example may incur charges.</p>
+    <h2>Fetch a sample with Node.js</h2>
+    <p>Set APIFY_TOKEN in your environment and save this as a .mjs file. This makes one billable request without writing to Sheets.</p>
     <pre><code>const res = await fetch(
   'https://api.apify.com/v2/acts/Oi9mZBilDUzOcKayY/run-sync-get-dataset-items?memory=1024',
   {
@@ -129,36 +115,31 @@
       countries: ['US'],
       period: '7',
       sortBy: 'ctr',
-      maxAdsPerCountry: 15,
+      maxAdsPerCountry: 20,
       includeAdDetails: true,
       analyzeLandingPage: false,
-      onlyNewAds: true,
-      monitorStoreName: 'weekly-tiktok-us-ctr',
+      onlyNewAds: false,
     }),
   },
 );
 
+if (!res.ok) throw new Error(String(res.status));
 const ads = await res.json();
 for (const ad of ads) {
   console.log({ id: ad.adId, ctr: ad.ctr, likes: ad.likes, mp4: ad.videoUrl });
 }</code></pre>
 
-    <h2>2. Connect to Google Sheets via n8n or Make.com</h2>
-    <p>
-      Both templates filter for <code>campaign_objective_conversion</code> so brand-awareness fluff is ignored and your creative strategists only see conversion-tested hooks:
-    </p>
-    <ul>
-      <li><strong>n8n:</strong> Import <code>https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-winning-hooks-spy.n8n.json</code> and attach your Apify Header Auth + Google Sheets OAuth2 credentials.</li>
-      <li><strong>Make.com:</strong> Import <code>tiktok-top-ctr-sheets.blueprint.json</code> from our <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/tree/main/make-com">Make.com Blueprints folder</a>.</li>
-      <li><strong>Pricing:</strong> <code>$2.00 / 1,000 ads</code>. Pulling 15 new ads per week (~60/month) costs about <strong>$0.12/month</strong>.</li>
-    </ul>
-
-    <h2>3. Use with Claude / Cursor via Apify MCP</h2>
+    <p><a href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/tiktok-top-ctr-sheets.blueprint.json">Download the separate Make.com blueprint</a></p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why keep onlyNewAds off?</h3><p>A returning ad needs a second observation for comparison. Filtering out previously seen ads would remove those observations.</p>
+    <h3>Does a missing brand mean the ad failed?</h3><p>TikTok may omit the brand even when details load. Check detailStatus and the destination host separately. Video links can expire.</p>
+    <h3>What does a blank change mean?</h3><p>The ad has no earlier comparable observation or one of the two CTR values is missing. A measured zero is kept.</p>
+    <h2>Use with Claude or Cursor via Apify MCP</h2>
     <pre><code>https://mcp.apify.com/?actors=kiosklabs/tiktok-creative-center-scraper</code></pre>
   </main>
 
   <footer>
-    <a href="./">← All KioskLabs Guides</a> · <a href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-tiktok">TikTok Creative Center Top Ads Scraper on Apify</a>
+    <a href="./">← All KioskLabs Guides</a> · <a href="https://apify.com/kiosklabs/tiktok-creative-center-scraper?utm_source=google-guide&amp;utm_medium=organic-docs&amp;utm_campaign=kiosklabs-tiktok">TikTok Creative Center Top Ads Scraper on Apify</a>
   </footer>
 </body>
 </html>
