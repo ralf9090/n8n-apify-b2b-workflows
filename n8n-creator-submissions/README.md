@@ -1,43 +1,10 @@
 # Official n8n Template Library Submission Kit (KioskLabs)
 
-All three priority templates have been audited against official **n8n Creator Portal** (`https://n8n.io/creators`) review guidelines:
+## Google Ads weekly competitor reports
 
-- [x] Yellow top-left Overview Sticky Note (100–300 words) with required `### How it works`, `### Setup`, and `### Customization` headings
-- [x] Section Sticky Notes grouping every logical stage (required for workflows with 4+ nodes)
-- [x] Descriptive functional node names (no default `HTTP Request 1` / `Code 1`)
-- [x] Zero hardcoded secrets, personal credential IDs, emails, or pinned execution data
-- [x] Native n8n Header Auth / OAuth2 credential slots
-- [x] Dedicated UTM tracking (`utm_source=n8n&utm_medium=template`) on Apify Store links
+[Setup instructions](google-ads/README.md) · [Importable workflow](../workflows/google-ads-competitor-funnel-spy.n8n.json) · [Watchlist CSV](google-ads/Watchlist.csv)
 
-> **n8n New Creator Rule:** New creators submit **one template at a time**. After your first 3 templates are approved by the n8n team, you unlock **Verified Creator** status. Recommended submission order below is ranked by search demand.
-
----
-
-## Submission 1 (Submit First): Google Ads Transparency Competitor Alerts → Slack
-
-- **Workflow JSON:** `workflows/google-ads-competitor-funnel-spy.n8n.json`
-- **Template Title:** `Monitor Competitor Google Ads & Unlisted YouTube Videos to Slack`
-- **Categories:** `Marketing`, `Sales`
-- **Nodes Used:** `Schedule Trigger`, `HTTP Request`, `IF`, `Code`, `Slack`, `Sticky Note`
-- **Summary (for n8n listing):**
-  > Automatically track competitor Google Search, Display, and unlisted YouTube ads weekly via Google Ads Transparency Center and send net-new creative digests to Slack using stateful `onlyNewAds` deduplication.
-- **Full Listing Description:**
-  ```markdown
-  ### Who is this for?
-  Performance marketers, PPC agencies, and competitive intelligence teams who want automated weekly alerts whenever competitors launch new Google Ads or unlisted YouTube video creatives.
-
-  ### What this workflow does
-  1. Triggers every Monday morning on a weekly schedule.
-  2. Queries Google Ads Transparency Center via the [KioskLabs Google Ads Transparency Scraper](https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=n8n&utm_medium=template&utm_campaign=kiosklabs-google-ads) (`512 MB` HTTP mode, flat `$1.50 / 1,000 ads` all-inclusive).
-  3. Uses stateful `onlyNewAds: true` deduplication so repeat runs only surface brand-new competitor ads.
-  4. Filters for video creatives (customizable to Search/Image/All) and compiles one clean Slack digest with decoded unlisted YouTube links, landing pages, and ad copy snippets.
-
-  ### Setup
-  1. Get a free Apify API token (`$5/mo` starter credit included, no credit card needed).
-  2. Create a **Header Auth** credential in n8n (`Name: Authorization`, `Value: Bearer <YOUR_APIFY_TOKEN>`) and assign it to **Fetch New Google Ads via Apify**.
-  3. Replace the `domains` list with your competitors' domains.
-  4. Connect your Slack credential and target channel on **Send Competitor Digest to Slack**.
-  ```
+The workflow embeds the [n8n setup tutorial](https://youtu.be/r2p0LfxuQ6U) in a sticky note.
 
 ---
 
