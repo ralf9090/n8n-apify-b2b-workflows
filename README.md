@@ -22,13 +22,17 @@ In **n8n** → click **`...` (top right)** → **Import from URL** → paste any
 
 | Workflow | Schedule → Destination | Stateful Dedupe | 1-Click Raw JSON URL |
 | :--- | :--- | :--- | :--- |
-| **Google Ads Competitor New-Ad Alerts** | Scheduled → Slack `#competitor-ads` | `onlyNewAds: true` | [`google-ads-competitor-funnel-spy.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/google-ads-competitor-funnel-spy.n8n.json) |
+| **Google Ads Competitor New-Ad Alerts** | Google Sheets → Apify → Slack + email | Weekly creative comparison and [offline demo](n8n-creator-submissions/google-ads/README.md) | [`google-ads-competitor-funnel-spy.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/google-ads-competitor-funnel-spy.n8n.json) |
 | **TikTok Creative Center Top CTR Hooks** | Scheduled → Google Sheets | `onlyNewAds: true` | [`tiktok-winning-hooks-spy.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/tiktok-winning-hooks-spy.n8n.json) |
 | **Shopify Competitor 1–2★ Churn Leads** | Daily Cron → Slack `#churn-leads` | `reviewSort: newest` | [`shopify-competitor-churn-leads-slack.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/shopify-competitor-churn-leads-slack.n8n.json) |
 | **Polymarket vs. Kalshi Arbitrage Bot** | 15m Cron → Telegram Alert | Live spread filter | [`polymarket-kalshi-arb-alert.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/polymarket-kalshi-arb-alert.n8n.json) |
 | **B2B Domain Tech-Stack & MX Enricher** | Inbound Webhook → Enriched JSON | On-demand | [`b2b-domain-dossier-enrichment.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/b2b-domain-dossier-enrichment.n8n.json) |
 
-### 60-Second n8n Setup
+### Google Ads setup
+
+Start with **Run offline example** and inspect **Preview**. No credentials are needed for this path. For scheduled reporting, [follow the setup instructions](n8n-creator-submissions/google-ads/README.md) or [watch the tutorial](https://youtu.be/r2p0LfxuQ6U). Connect Google Sheets, Apify, Slack and SMTP before activation. Scheduled samples include repeat ads and may incur charges.
+
+### Apify access for the other templates
 1. Copy your free Apify API token from [console.apify.com/settings/integrations](https://console.apify.com/settings/integrations) (`$5/mo` free credit, no card required).
 2. In n8n, create a **Header Auth** credential:
    - **Name:** `Authorization`
