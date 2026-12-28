@@ -6,6 +6,16 @@ Every workflow runs directly on Apify (fits inside Apify's free `$5.00/month` st
 
 ---
 
+## Check Google Ads impression ranges by country
+
+[Try the five-ad walkthrough](https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-impressions.html) with ChatGPT, Claude Code or Python. The sample separates two advertisers that appeared for a single domain. Run locally without an API key.
+
+```sh
+python3 examples/python/google_ads_impressions.py docs/google-ads-de-sample.json
+```
+
+For weekly creative tracking, import the inactive [Google Ads email template](workflows/agency-google-only.n8n.json). Start with **Run offline example**. The guide covers credentials, costs and activation.
+
 ## Google Ads research in Claude Code and Codex
 
 [Inspect the skill](skills/kiosklabs-google-ads/SKILL.md) · [Try an advertiser sample in your browser](https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-advertiser-check.html?utm_source=github)

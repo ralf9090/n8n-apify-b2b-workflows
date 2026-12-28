@@ -1,0 +1,447 @@
+{
+  "name": "Track Google Ads by advertiser and domain in a weekly agency email",
+  "nodes": [
+    {
+      "name": "Start here",
+      "id": "50be33e9-6e49-42af-9fc5-c58283d4544f",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -450
+      ],
+      "parameters": {
+        "width": 505,
+        "height": 890,
+        "color": 1,
+        "content": "## Google Ads · Weekly agency report\n\n**Try it first** — Run offline example → Preview. Two fictional requests show a new Google creative and one unavailable competitor. No paid requests or email.\n\n### Live setup\n1. Create a Google Sheets tab named Watchlist with domain, region, enabled as headers. Example row — hubspot.com, US, TRUE. Connect Read Watchlist and replace the document ID.\n2. In Fetch ad samples attach Header Auth with Authorization as the name and Bearer followed by a space and your Apify token as the value. Never paste a token into the JSON.\n3. Set SMTP and both email addresses in Email weekly report. Use an internal recipient for testing.\n4. Review costs, time zone and the Monday 9 am schedule before publishing. Repeated results may be billed. Never run overlapping copies.\n\n### Scope\nEach workflow serves one client. Use separate copies and separate sheets for separate clients. One email includes all enabled targets. Up to 10 domain and region pairs, 3 markets, 20 rows per call. Verify advertiser names. Do not infer market share."
+      }
+    },
+    {
+      "name": "Practice",
+      "id": "e7d4918d-f33f-44d2-acd6-e19adb4127c0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -450
+      ],
+      "parameters": {
+        "width": 725,
+        "height": 320,
+        "color": 5,
+        "content": "## Offline demo\nRun manually. Preview is the only destination."
+      }
+    },
+    {
+      "name": "Schedule",
+      "id": "58f1f7eb-2618-4717-9bfe-6785f658656a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 725,
+        "height": 345,
+        "color": 6,
+        "content": "## 1. Plan the run\nOne Google query per distinct domain and region."
+      }
+    },
+    {
+      "name": "Requests",
+      "id": "d302b502-43ba-4857-85ce-ff9d9ca28219",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "width": 330,
+        "height": 345,
+        "color": 3,
+        "content": "## 2. Sample ads\nPaid path. Page analysis off. Review the Google Ads Actor price."
+      }
+    },
+    {
+      "name": "Compare",
+      "id": "3adb9aa6-72e6-481d-87fa-9068bd18f6f8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "width": 510,
+        "height": 345,
+        "color": 4,
+        "content": "## 3. Compare history\nEmpty or failed responses retain the previous sample. First samples are baselines."
+      }
+    },
+    {
+      "name": "Demo output",
+      "id": "ae751979-f54f-401c-94ab-968a9e9a26ee",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        -450
+      ],
+      "parameters": {
+        "width": 340,
+        "height": 320,
+        "color": 5,
+        "content": "## Inspect the demo\nCheck the report text here."
+      }
+    },
+    {
+      "name": "Send",
+      "id": "4406c97b-7fa1-4a85-a279-ce405903d0b6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        0
+      ],
+      "parameters": {
+        "width": 535,
+        "height": 345,
+        "color": 7,
+        "content": "## 4. Deliver before saving\nCheck SMTP acceptance. History is saved only for successful active executions."
+      }
+    },
+    {
+      "name": "Monday at nine",
+      "id": "673a4752-ea3f-4524-9ccb-341a37e5f0cf",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        55,
+        160
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Read Watchlist",
+      "id": "24975e08-6ce2-4697-8d49-ce608ea6871b",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        280,
+        160
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Watchlist"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const allowed = new Set('US GB DE FR CA AU TR NL ES IT BR IN JP KR MX PL SE NO DK FI CH AT BE IE PT GR CZ RO HU BG IL AE SA SG MY ID TH VN PH TW HK NZ ZA NG EG AR CL CO PE UA SK HR SI LT LV EE LU CY MT PK BD KE'.split(' '));\nconst tasks = new Map();\nconst markets = new Set();\nfor (const {json:r} of $input.all()) {\n  const flag=String(r.enabled??'').trim().toLowerCase();\n  if (['false','0','off','no',''].includes(flag)) continue;\n  const domain=String(r.domain??'').trim().toLowerCase().replace(/^https?:\\/\\//,'').replace(/^www\\./,'').replace(/\\/$/,'');\n  const region=String(r.region??'').trim().toUpperCase().replace(/^UK$/,'GB');\n  if (!['true','1','yes','on'].includes(flag) || domain.length>253 || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain) || !allowed.has(region))\n    throw Error('Check enabled Watchlist rows. Use a bare domain and a supported region. Nothing requested.');\n  const key='Google/'+region+'/'+domain;\n  tasks.set(key,{key,domain,region,platform:'Google',body:{domains:[domain],region,resultType:'ads',maxAdsPerTarget:20,includeCreativeDetails:true,analyzeLandingPage:false,onlyNewAds:false,adFormat:'ALL'}});\n  markets.add(region);\n}\nif (!tasks.size || tasks.size>10 || markets.size>3) throw Error('Enable 1 to 10 distinct domain/region pairs in up to 3 regions.');\nreturn Array.from(tasks.values(),json=>({json}));"
+      },
+      "id": "d32b9c50-dc9f-4272-b860-a4b549069e8a",
+      "name": "Plan requests",
+      "position": [
+        515,
+        160
+      ]
+    },
+    {
+      "name": "Fetch ad samples",
+      "id": "4e245f03-8568-4e44-b083-0eae8ca2930c",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        865,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/tsdhsrhZaEXwJh6uQ/run-sync-get-dataset-items?memory=512",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "body"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Run offline example",
+      "id": "097fedc8-f5f2-4a78-ad1a-be181a1d3883",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -300
+      ],
+      "parameters": {}
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const g=id=>({recordType:'AD_CREATIVE',region:'US',advertiserId:'AR100',creativeId:id,format:'VIDEO',adCopySnippets:['Try a free demo'],daysRunning:14});\nreturn [\n {key:'Google/US/alpha.example',domain:'alpha.example',region:'US',platform:'Google',statusCode:201,body:[g('CR2'),g('CR3'),g('CR3')]},\n {key:'Google/US/beta.example',domain:'beta.example',region:'US',platform:'Google',statusCode:503,body:[]},\n].map(json=>({json}));"
+      },
+      "id": "8e53ff8b-a2e5-4310-aca1-8d5fafd922da",
+      "name": "Fictional samples",
+      "position": [
+        500,
+        -300
+      ]
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const demo=$('Fictional samples').isExecuted;\nconst items=$input.all();\nconst tasks=demo?items.map(i=>i.json):$('Plan requests').all().map(i=>i.json);\nconst old=demo?{\n  'Google/US/alpha.example':{date:'prior sample',last:['AR100/CR2'],seen:['AR100/CR2']},\n  'Google/US/beta.example':{date:'prior sample',last:['AR200/CR1'],seen:['AR200/CR1']},\n  'TikTok/US':{date:'prior sample',last:['7700000000000000001'],seen:['7700000000000000001'],ctr:{'7700000000000000001':0.06}}\n}:($getWorkflowStaticData('global').history || {});\nif (tasks.length!==items.length) throw Error('Missing responses. Do not update history.');\nconst next={...old}, date=new Date().toISOString().slice(0,10);\nconst clean=x=>String(x??'').replace(/[\\u0000-\\u001f<>@]/g,' ').replace(/\\s+/g,' ').trim().slice(0,120);\nconst rate=x=>typeof x==='number' && Number.isFinite(x)?x:null;\nconst lines=[], warnings=[], examples=[],coverage=[];\nconst withTikTok=tasks.some(t=>t.platform==='TikTok');\nlet knownHosts=0,googleSamples=0,googleCompared=0,tiktokSamples=0;\nlet freshGoogle=0,freshTikTok=0,matched=0,baselines=0;\nfor(const [i,task] of tasks.entries()){\n const {key,platform,region}=task,google=platform==='Google';\n const item=items[i], pair=item.pairedItem;\n const pos=Array.isArray(pair)?pair[0]?.item:pair?.item;\n if(!demo && (pos!==i || (Array.isArray(pair)&&pair.length!==1))) throw Error('Uncertain response order. History unchanged.');\n const res=item.json;\n let rows=res.body;\n if(typeof rows==='string'){try{rows=JSON.parse(rows)}catch{rows=null}}\n const warn=reason=>warnings.push(key+' | '+reason+(old[key]?' | previous sample retained':' | no prior sample'));\n if(res.error||![200,201].includes(res.statusCode)||!Array.isArray(rows)){warn('check Apify response');continue}\n if(!rows.length){warn('empty response');continue}\n const invalid=rows.some(r=>!r||(google?\n   r.recordType!=='AD_CREATIVE'||r.region!==region||!r.creativeId||!r.advertiserId||(r.requestedTarget&&r.requestedTarget!==task.domain):\n   r.country!==region||Number(r.periodDays)!==7||r.rankedBy!=='ctr'||typeof r.adId!=='string'||!/^\\d+$/.test(r.adId)));\n if(invalid||rows.length>20){warn('unexpected rows or market');continue}\n const map=new Map(rows.map(r=>[google?r.advertiserId+'/'+r.creativeId:r.adId,r]));\n const ids=[...map.keys()],prev=old[key],seen=new Set(prev?.seen||[]),last=new Set(prev?.last||[]);\n const fresh=prev?ids.filter(id=>!seen.has(id)):[];\n const repeated=ids.filter(id=>last.has(id)).length;\n if(!prev)baselines++;\n if(google){googleSamples++;if(prev)googleCompared++;}else tiktokSamples++;\n if(google)freshGoogle+=fresh.length;else freshTikTok+=fresh.length;\n let line=key+' | '+ids.length+' sampled | '+(prev?fresh.length+' first seen, '+repeated+' repeats, '+(ids.length-fresh.length-repeated)+' returning vs '+prev.date:'baseline');\n const ctr={};\n if(google){\n   const ads=[...map.values()];\n   line+=' | '+ads.filter(r=>r.format==='VIDEO').length+' video | '+ads.filter(r=>r.landingPageSource==='creative_preview').length+' exact destinations';\n   const counts=new Map();\n   for(const ad of ads){\n     const advertiser=clean(ad.advertiserName)||'Unknown advertiser';\n     counts.set(advertiser,(counts.get(advertiser)||0)+1);\n   }\n   const ranked=[...counts].sort((a,b)=>b[1]-a[1]);\n   line+='\\nAdvertisers · '+ranked.slice(0,3).map(([name,n])=>name+' ('+n+')').join(', ')+(ranked.length>3?' and '+(ranked.length-3)+' more':'');\n   const score=id=>2*Number(map.get(id).landingPageSource==='creative_preview')+Number(!!map.get(id).adCopySnippets?.[0]);\n   for(const id of [...(prev?fresh:ids)].sort((a,b)=>score(b)-score(a)).slice(0,2)){\n     const a=map.get(id);\n     const url=[a.transparencyUrl,a.youtubeVideoUrl].find(v=>/^https:\\/\\/(adstransparency\\.google\\.com|(?:www\\.)?youtube\\.com|youtu\\.be)\\/[^\\s<>]+$/.test(v||''));\n     examples.push([key,clean(a.advertiserName)||'Advertiser unknown',clean(a.format),clean(a.adCopySnippets?.[0])||'Copy unavailable',url||clean(id)].join(' · '));\n   }\n }else{\n   const domains=tasks.filter(t=>t.platform==='Google'&&t.region===region).map(t=>t.domain).sort((a,b)=>b.length-a.length);\n   let matches=0,missing=0;\n   for(const [id,ad] of map){\n     const host=String(ad.advertiserDomain||'').trim().toLowerCase().replace(/\\.$/,'');\n     const valid=/^(?:[a-z0-9-]+\\.)+[a-z]{2,63}$/.test(host);\n     if(!valid)missing++;\n     const hit=valid&&domains.find(d=>host===d||host.endsWith('.'+d));\n     ctr[id]=rate(ad.ctr);\n     if(!hit)continue;\n     matches++;\n     const before=rate(prev?.ctr?.[id]),delta=before===null||ctr[id]===null?'':Number((ctr[id]-before).toFixed(8));\n     examples.push([key,hit+' destination match',id,clean(ad.adTitle),'raw CTR '+(ctr[id]??'unknown'),delta===''?'':'change '+(delta>0?'+':'')+delta].filter(Boolean).join(' · '));\n   }\n   matched+=matches;\n   knownHosts+=ids.length-missing;\n   const ads=[...map.values()];\n   const details=ads.filter(a=>a.detailStatus==='ok').length;\n   const unavailable=ads.filter(a=>a.detailStatus==='unavailable').length;\n   const unknown=ids.length-details-unavailable;\n   const timeouts=ads.filter(a=>a.detailStatus==='unavailable'&&a.detailIssue==='read_timeout').length;\n   coverage.push({region,listed:ids.length,details,unavailable,unknown,hosts:ids.length-missing,timeouts});\n   line+='\\nDetails · '+details+'/'+ids.length+' confirmed, '+unavailable+' unavailable'+(unknown?', '+unknown+' unverified or disabled':'')+(timeouts?' ('+timeouts+' timed out)':'');\n   line+='\\nDestinations · '+(ids.length-missing)+'/'+ids.length+' checkable';\n   if(missing===ids.length) warnings.push(key+' | no destination hosts available, comparison unavailable');\n   else if(unavailable||unknown||missing) warnings.push(key+' | incomplete coverage, review detail and destination counts');\n   line+=' | '+(missing===ids.length?'destination comparison unavailable':matches+' destination matches')+' | '+missing+' missing hosts';\n   const sample=[...map.values()].filter(a=>rate(a.ctr)!==null).sort((a,b)=>b.ctr-a.ctr)[0];\n   if(sample)examples.push(key+' market example (not attributed) · '+sample.adId+' · '+clean(sample.adTitle)+' · raw CTR '+sample.ctr);\n }\n lines.push(line);\n next[key]={date,last:ids,seen:[...ids,...[...seen].filter(k=>!map.has(k))].slice(0,500),ctr};\n}\nconst history=Object.fromEntries(Object.entries(next).sort((a,b)=>b[1].date.localeCompare(a[1].date)).slice(0,60));\nconst googleSummary=googleCompared?freshGoogle+' first seen on Google':googleSamples?'Google baseline':'Google unavailable';\nconst ttSummary=!tiktokSamples?'TikTok unavailable':knownHosts?'TikTok matches '+matched+' of '+knownHosts+' known hosts':'TikTok destinations unavailable';\nconst subject=(demo?'DEMO · ':'')+'Weekly ad review · '+date+' · '+googleSummary+(withTikTok?' · '+ttSummary:'')+' · Warnings '+warnings.length;\nconst section=(prefix,heading)=>[heading,...[lines,examples,warnings].flatMap(group=>group.filter(x=>x.startsWith(prefix)))];\nconst report=[subject,'',...section('Google/','GOOGLE ADS'), 'Domain results may include other advertisers. First seen refers to retained samples only.',\n ...(withTikTok?['',...section('TikTok/','TIKTOK TOP ADS · MARKET SAMPLE'),'Only checkable destinations are compared. A destination match does not prove advertiser identity. CTR is a raw value.']:[]),\n '', 'Missing ads may still be live.'].join('\\n');\nreturn [{json:{demo,subject,report,history,freshGoogle,freshTikTok,matched,baselines,warnings,coverage}}];\n"
+      },
+      "id": "bf46439f-3018-4270-891a-f7b518261489",
+      "name": "Compare campaigns",
+      "position": [
+        1170,
+        160
+      ]
+    },
+    {
+      "name": "Offline example?",
+      "id": "856b1171-bfed-4bd3-9ab0-b9f0b2b29eb5",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1430,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2995e20c-f219-5338-88da-dde0bc2219da",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{preview:$input.first().json.report}}];"
+      },
+      "id": "f84dfe70-7e4e-4d5e-96d1-6002c46eb4e2",
+      "name": "Preview",
+      "position": [
+        1770,
+        -300
+      ]
+    },
+    {
+      "name": "Email weekly report",
+      "id": "cceed2e1-0ede-4d6b-8881-74cf315baa63",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1710,
+        160
+      ],
+      "parameters": {
+        "operation": "send",
+        "fromEmail": "reports@example.invalid",
+        "toEmail": "team@example.invalid",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.report }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const sent=$input.first().json;\nconst sample=$('Compare campaigns').first().json;\nif(sample.demo || sent.error || sent.rejected?.length || !sent.accepted?.length) throw Error('SMTP acceptance missing. History unchanged.');\n$getWorkflowStaticData('global').history=sample.history;\nreturn [{json:{accepted:true,checks:sample.warnings.length,googleNew:sample.freshGoogle,tiktokMatches:sample.matched}}];"
+      },
+      "id": "1dc2b9fb-f3df-425e-bc3d-9b674270fdb8",
+      "name": "Save delivered history",
+      "position": [
+        1980,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Monday at nine": {
+      "main": [
+        [
+          {
+            "node": "Read Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Plan requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan requests": {
+      "main": [
+        [
+          {
+            "node": "Fetch ad samples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch ad samples": {
+      "main": [
+        [
+          {
+            "node": "Compare campaigns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare campaigns": {
+      "main": [
+        [
+          {
+            "node": "Offline example?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offline example?": {
+      "main": [
+        [
+          {
+            "node": "Preview",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email weekly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run offline example": {
+      "main": [
+        [
+          {
+            "node": "Fictional samples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fictional samples": {
+      "main": [
+        [
+          {
+            "node": "Compare campaigns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email weekly report": {
+      "main": [
+        [
+          {
+            "node": "Save delivered history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

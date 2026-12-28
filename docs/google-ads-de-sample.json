@@ -1,0 +1,81 @@
+[
+  {
+    "recordType": "AD_CREATIVE",
+    "region": "DE",
+    "advertiserName": "Hubspot, Inc.",
+    "advertiserId": "AR10072600183532683265",
+    "creativeId": "CR05649694882755772417",
+    "impressionsMin": 0,
+    "impressionsMax": 1000,
+    "audienceSelection": {
+      "demographics": "included",
+      "geography": "included",
+      "contextual": "both",
+      "customerLists": "excluded"
+    },
+    "transparencyUrl": "https://adstransparency.google.com/advertiser/AR10072600183532683265/creative/CR05649694882755772417?region=DE"
+  },
+  {
+    "recordType": "AD_CREATIVE",
+    "region": "DE",
+    "advertiserName": "Hubspot, Inc.",
+    "advertiserId": "AR10072600183532683265",
+    "creativeId": "CR02559389634664595457",
+    "impressionsMin": 0,
+    "impressionsMax": 1000,
+    "audienceSelection": {
+      "demographics": "included",
+      "geography": "included",
+      "contextual": "both",
+      "customerLists": "excluded"
+    },
+    "transparencyUrl": "https://adstransparency.google.com/advertiser/AR10072600183532683265/creative/CR02559389634664595457?region=DE"
+  },
+  {
+    "recordType": "AD_CREATIVE",
+    "region": "DE",
+    "advertiserName": "Hubspot, Inc.",
+    "advertiserId": "AR10072600183532683265",
+    "creativeId": "CR15099825387359698945",
+    "impressionsMin": 0,
+    "impressionsMax": 1000,
+    "audienceSelection": {
+      "demographics": "included",
+      "geography": "included",
+      "contextual": "both",
+      "customerLists": "excluded"
+    },
+    "transparencyUrl": "https://adstransparency.google.com/advertiser/AR10072600183532683265/creative/CR15099825387359698945?region=DE"
+  },
+  {
+    "recordType": "AD_CREATIVE",
+    "region": "DE",
+    "advertiserName": "Hubspot, Inc.",
+    "advertiserId": "AR10072600183532683265",
+    "creativeId": "CR03922605434006929409",
+    "impressionsMin": 0,
+    "impressionsMax": 1000,
+    "audienceSelection": {
+      "demographics": "included",
+      "geography": "included",
+      "contextual": "both",
+      "customerLists": "excluded"
+    },
+    "transparencyUrl": "https://adstransparency.google.com/advertiser/AR10072600183532683265/creative/CR03922605434006929409?region=DE"
+  },
+  {
+    "recordType": "AD_CREATIVE",
+    "region": "DE",
+    "advertiserName": "FlyNex GmbH",
+    "advertiserId": "AR00573589085629710337",
+    "creativeId": "CR02639805106211520513",
+    "impressionsMin": 15000,
+    "impressionsMax": 20000,
+    "audienceSelection": {
+      "demographics": "included",
+      "geography": "included",
+      "contextual": "both"
+    },
+    "transparencyUrl": "https://adstransparency.google.com/advertiser/AR00573589085629710337/creative/CR02639805106211520513?region=DE"
+  }
+]
