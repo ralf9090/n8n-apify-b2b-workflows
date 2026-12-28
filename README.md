@@ -30,6 +30,8 @@ In **n8n** → click **`...` (top right)** → **Import from URL** → paste any
 | **Polymarket vs. Kalshi Arbitrage Bot** | 15m Cron → Telegram Alert | Live spread filter | [`polymarket-kalshi-arb-alert.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/polymarket-kalshi-arb-alert.n8n.json) |
 | **B2B Domain Tech-Stack & MX Enricher** | Inbound Webhook → Enriched JSON | On-demand | [`b2b-domain-dossier-enrichment.n8n.json`](https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/b2b-domain-dossier-enrichment.n8n.json) |
 
+[Check Google Ads advertiser IDs in your browser](https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-advertiser-check.html?utm_source=github&utm_medium=readme&utm_campaign=advertiser-check) using the free sample or a local JSON export.
+
 ### Google Ads setup
 
 Start with **Run offline example** and inspect **Preview**. No credentials are needed for this path. For scheduled reporting, [follow the setup instructions](n8n-creator-submissions/google-ads/README.md) or [watch the tutorial](https://youtu.be/r2p0LfxuQ6U). Connect Google Sheets, Apify, Slack and SMTP before activation. Scheduled samples include repeat ads and may incur charges.
