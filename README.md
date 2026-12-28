@@ -35,7 +35,7 @@ Start a fresh session and try one of these prompts.
 - **Claude Code** — `/kiosklabs-google-ads Group the creatives in ads.json by advertiser ID and list YouTube links.`
 - **Codex** — `$kiosklabs-google-ads Plan a five-ad US video search for hubspot.com and show the price without running it.`
 
-Fresh searches use the [KioskLabs Apify Actor](https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=github&utm_medium=skill&utm_campaign=google-ads), which we maintain and earn from. Set `APIFY_TOKEN` privately in your environment. Only `--run` starts a paid request. Each run covers one domain and up to 20 ads with a USD 0.03 charge cap. Preview destinations may redirect and domain matches alone cannot establish brand ownership.
+Fresh searches use the [KioskLabs Apify Actor](https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=github&utm_medium=skill&utm_campaign=google-ads), which we maintain and earn from. Set `APIFY_TOKEN` privately in your environment. For a live request, run the command with `--run` in your terminal and type the one-time code after checking the search and price. Noninteractive sessions can plan searches and analyze local files. Use regular files without symlinks. JSON inputs and API responses are limited to 5 MiB each. Each run covers one domain and up to 20 ads with a USD 0.03 charge cap. Preview destinations may redirect and domain matches alone cannot establish brand ownership.
 
 ## Priority Apify Actors (KioskLabs)
 
