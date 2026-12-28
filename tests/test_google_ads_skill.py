@@ -21,6 +21,22 @@ class AdsTest(unittest.TestCase):
         self.assertEqual((result["invalid"], result["duplicates"]), (2, 1))
         self.assertFalse(result["accounts"]["AR2"]["ads"]["CR2"]["preview"])
 
+    @patch.dict(ads.os.environ, {"APIFY_TOKEN": "offline-test"})
+    @patch.object(ads.http.client, "HTTPSConnection")
+    def test_fixed_origin(self, connect):
+        conn = connect.return_value
+        for status in (301, 302, 303, 307, 308):
+            connect.reset_mock()
+            conn.getresponse.return_value.status = status
+            with self.assertRaisesRegex(ValueError, str(status)):
+                ads.api("example", {})
+            connect.assert_called_once_with("api.apify.com", timeout=75)
+            conn.request.assert_called_once()
+            conn.close.assert_called_once()
+        conn.getresponse.return_value.status = 201
+        conn.getresponse.return_value.read.return_value = b'{"data": {"ok": true}}'
+        self.assertTrue(ads.api("example", {})["data"]["ok"])
+
     @patch.object(ads, "api")
     def test_offline(self, api):
         self.cli("--demo")
