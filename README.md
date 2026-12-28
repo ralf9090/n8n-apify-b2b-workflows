@@ -12,7 +12,13 @@ Every workflow runs directly on Apify (fits inside Apify's free `$5.00/month` st
 
 Which advertisers appear in a competitor’s Google Ads results? Count unique creatives per account and extract YouTube links and preview destinations. Local JSON analysis and the synthetic demo require only Python 3.9+.
 
-From a checkout of this repository on macOS or Linux, run the demo and install for either client or both. The loop skips existing installations.
+[View the Google Ads skill guide](https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-skill.html) or install in your project with Node.js and the Skills CLI.
+
+```sh
+npx skills add ralf9090/n8n-apify-b2b-workflows --skill kiosklabs-google-ads -a claude-code codex
+```
+
+Alternatively, from a checkout of this repository on macOS or Linux, run the demo and install for either client or both. The loop skips existing installations.
 
 ```sh
 python3 skills/kiosklabs-google-ads/scripts/ads.py --demo

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Ads Transparency skill for Claude Code and Codex | KioskLabs</title>
+<meta name="description" content="Group Google Ads by advertiser ID in Claude Code and Codex. Find YouTube links and preview destinations from a local JSON export or a capped Apify search.">
+<link rel="canonical" href="https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-skill.html">
+<link rel="stylesheet" href="style.css">
+<style>pre code{white-space:pre-wrap;overflow-wrap:anywhere} .card p:last-child{margin-bottom:0} button{border:0;cursor:pointer} .meta{margin-top:12px} </style>
+</head>
+<body>
+<header><nav class="nav"><a class="brand" href="./">KioskLabs Docs</a>
+<div class="nav-links"><a href="google-ads-advertiser-check.html">Browser demo</a>
+<a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/tree/main/skills/kiosklabs-google-ads">Source code</a></div></nav></header>
+<main>
+<span class="badge">Claude Code · Codex · Python 3.9+</span>
+<h1>Which Google ads belong to the same advertiser?</h1>
+<p class="lead">Group ads by account, remove duplicate creatives and find YouTube videos and preview links. Analyze an existing export on your computer for free.</p>
+<article class="card">
+<h3>One domain, three advertiser accounts</h3>
+<p>A US sample for hubspot.com on December 28, 2026 contained 20 creatives. The HubSpot account label appeared on 18. Culdesac Life and Leap Stores appeared on one each. A shared domain alone cannot establish who owns the accounts.</p>
+<a href="google-ads-advertiser-check.html?utm_source=guides&amp;utm_medium=internal&amp;utm_campaign=google-ads-skill">Explore the sample without installing anything →</a>
+</article>
+<h2>Install in your project</h2>
+<p>Review the <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/blob/main/skills/kiosklabs-google-ads/SKILL.md">skill instructions</a> and run this command in your project with Node.js and Python installed. Select the skill if prompted.</p>
+<pre><code id="install">npx skills add ralf9090/n8n-apify-b2b-workflows --skill kiosklabs-google-ads -a claude-code codex</code></pre>
+<button class="cta" id="copy" type="button">Copy install command</button>
+<span role="status" id="status"></span>
+<h2>Start a new session</h2>
+<div class="grid">
+<article class="card"><h3>Claude Code</h3><p><code>/kiosklabs-google-ads</code> Run the offline demo and explain how duplicate ads are counted.</p></article>
+<article class="card"><h3>Codex</h3><p><code>$kiosklabs-google-ads</code> Group ads.json by advertiser ID. Show YouTube links and flag missing IDs.</p></article>
+</div>
+<h2>Need a fresh sample?</h2>
+<p>Try “Plan a US search for five video ads from hubspot.com. Show the cost before running.” Planning is free. Fresh searches use our paid <a href="https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=github-pages&amp;utm_medium=guide&amp;utm_campaign=google-ads-skill">Google Ads Transparency Scraper</a>. KioskLabs earns from usage.</p>
+<p>Provide <code>APIFY_TOKEN</code> privately through your environment. The script requires <code>--run</code> for a live search and limits each request to one domain, 20 ads and USD 0.03. Preview links can redirect. A sample cannot tell you spend, clicks or conversions.</p>
+</main>
+<script>
+document.getElementById('copy').onclick=async()=>{
+ const status=document.getElementById('status');
+ try{await navigator.clipboard.writeText(document.getElementById('install').textContent);status.textContent=' Copied.'}
+ catch{status.textContent=' Select the command above to copy it manually.'}
+};
+</script>
+</body></html>
