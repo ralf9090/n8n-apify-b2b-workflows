@@ -12,6 +12,8 @@ Import `google-ads-competitor-funnel-spy.n8n.json` into n8n and keep the workflo
 
 ## Connect real accounts
 
+Before scheduling the weekly report, [check advertiser IDs in a sample export](https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-advertiser-check.html?utm_source=n8n&utm_medium=guide&utm_campaign=advertiser-check). If a domain returns multiple accounts, confirm which ones belong in your competitor report.
+
 1. Import `Watchlist.csv` into Google Sheets. Name the tab **Watchlist** and keep the headers `domain`, `region` and `enabled`. Replace sample rows. Connect **Read Watchlist** to the spreadsheet. Use bare domains, two-letter regions such as US or GB and TRUE/FALSE. Empty region defaults to US. Blank enabled means active.
 2. Create a Header Auth credential for **Sample ads by domain**. Use `Authorization` and `Bearer YOUR_APIFY_TOKEN`. Keep secrets in credentials. Review [Apify pricing](https://apify.com/kiosklabs/google-ads-transparency-scraper). One request per distinct enabled domain and region retrieves up to 20 ads, including repeats. Ten pairs can request up to 200 results per scheduled run. Repeated results can incur charges.
 3. Leave **Optional OpenAI analysis** disabled for a rules-only digest. If enabled, use a separate OpenAI Header Auth credential. Up to three new examples per pair, including ad text, domain, region, format and days running, go to OpenAI. Check data permissions and cost first. Treat generated analysis as a hypothesis.
