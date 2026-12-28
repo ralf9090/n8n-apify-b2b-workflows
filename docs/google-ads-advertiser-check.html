@@ -15,6 +15,12 @@ button:first-child{background:#154acf;color:white}
 meter{width:100%;height:13px;display:block}
 details{margin-top:14px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:650px){.nav-links{display:none}h1{font-size:1.65rem}}
+.start{margin-bottom:24px}.start h2{margin-top:0}.start label{display:block;font-weight:600}
+#domain{font:inherit;padding:9px 12px;border:1px solid #96a8c9;border-radius:8px;width:100%;max-width:420px}
+#feedback{font-weight:600;overflow-wrap:anywhere;margin-top:8px}
+.start .actions{align-items:center}.start .cta{background:#154acf;margin:0}.start button{background:white;color:#154acf}
+.start button:disabled{opacity:.6;cursor:default}
+@media(max-width:480px){.start .actions>*{width:100%;text-align:center}}
 </style></head><body>
 <header>
     <nav class="nav">
@@ -31,6 +37,19 @@ details{margin-top:14px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow
 <span class="badge">Free browser tool · Google Ads</span>
 <h1>Who ran the ads in your domain search?</h1>
 <p class="lead">A US search for hubspot.com returned 20 ads on December 28, 2026. Only 18 listed HubSpot. Check the advertiser IDs before you count creatives for a competitor report.</p>
+<section class="panel start" aria-labelledby="startTitle">
+<h2 id="startTitle">Check a competitor</h2>
+<label for="domain">Domain</label>
+<input id="domain" type="text" value="hubspot.com" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="price">
+<p id="price">US · up to 20 ads · $0.03 for 20 results at $1.50 per thousand. Check your plan before starting.</p>
+<div class="actions">
+<button id="copy" type="button">1. Copy settings</button>
+<a id="actorLink" class="cta" target="_blank" rel="noopener noreferrer" href="https://console.apify.com/actors/tsdhsrhZaEXwJh6uQ?addFromActorId=tsdhsrhZaEXwJh6uQ&amp;utm_source=github-pages&amp;utm_medium=organic&amp;utm_campaign=advertiser-check">2. Open Apify ↗</a>
+</div>
+<div id="feedback" role="status"></div>
+<p>In Apify, sign in if needed, choose <strong>Input → JSON</strong> and paste the settings. Review the domain and limit before clicking <strong>Start</strong>. Opening Apify alone starts no run.</p>
+<details id="manual"><summary>View settings or copy manually</summary><pre><code id="config"></code></pre></details>
+</section>
 <section class="panel" aria-label="Advertiser check">
 <div class="actions"><button id="choose">Check a JSON export</button><button id="reset">Show HubSpot sample</button></div>
 <input type="file" hidden id="file" accept=".json,application/json">
@@ -42,24 +61,32 @@ details{margin-top:14px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow
 <p>Each advertiser ID gets a separate row. Each creative ID counts once under that advertiser. If an agency or subsidiary appears, verify the relationship before combining accounts. <a href="https://adstransparency.google.com/advertiser/AR10072600183532683265/creative/CR17424597116310781953?region=US">Inspect a HubSpot ad on Google</a>.</p>
 <p>In the sample, seven creatives supplied a destination from the ad preview. The other 13 supplied a domain fallback. A fallback cannot tell you which offer page the viewer reached.</p>
 <p><a href="google-ads-skill.html">Install the Google Ads skill for Claude Code and Codex</a></p>
-    <h2>Try your own domain</h2>
-<p>Open the Actor, replace the domain in this example and review pricing before starting. At the $1.50 per thousand base rate, 20 delivered ads cost $0.03. Your plan may differ.</p>
-<pre><code>{
-  "domains": ["hubspot.com"],
-  "region": "US",
-  "resultType": "ads",
-  "maxAdsPerTarget": 20,
-  "includeCreativeDetails": true,
-  "analyzeLandingPage": false,
-  "onlyNewAds": false
-}</code></pre>
-<a id="actorLink" class="cta" href="https://apify.com/kiosklabs/google-ads-transparency-scraper/input?utm_source=github-pages&amp;utm_medium=organic&amp;utm_campaign=advertiser-check">Open the Google Ads scraper</a>
 <p>Export the dataset as a JSON array with the original field names. Return here and choose <strong>Check a JSON export</strong>. The tool skips records without valid Google advertiser and creative IDs.</p>
 <p>Next, <a href="google-ads-transparency-scraper-guide.html">find YouTube links</a> or <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/tree/main/n8n-creator-submissions/google-ads">try the weekly n8n demo</a>.</p>
 </main>
 <script>
 const sample=[{"advertiserId":"AR10072600183532683265","creativeId":"CR07622365527788224513","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR06349257506660810753","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR18382942884283285505","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR07513531228306276353","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR00389017023612452865","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR11339814117960581121","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR12405621728615596033","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR17424597116310781953","advertiserName":"Hubspot, Inc.","landingPageSource":"creative_preview"},{"advertiserId":"AR10072600183532683265","creativeId":"CR17422826902590062593","advertiserName":"Hubspot, Inc.","landingPageSource":"creative_preview"},{"advertiserId":"AR10072600183532683265","creativeId":"CR12300548987261288449","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR00812399807137054721","advertiserName":"Hubspot, Inc.","landingPageSource":"creative_preview"},{"advertiserId":"AR10072600183532683265","creativeId":"CR15558310887054901249","advertiserName":"Hubspot, Inc.","landingPageSource":"creative_preview"},{"advertiserId":"AR10072600183532683265","creativeId":"CR01664706036616921089","advertiserName":"Hubspot, Inc.","landingPageSource":"creative_preview"},{"advertiserId":"AR10072600183532683265","creativeId":"CR07805110691106390017","advertiserName":"Hubspot, Inc.","landingPageSource":"creative_preview"},{"advertiserId":"AR10072600183532683265","creativeId":"CR07431004058778861569","advertiserName":"Hubspot, Inc.","landingPageSource":"creative_preview"},{"advertiserId":"AR10072600183532683265","creativeId":"CR10219040091376975873","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR01945301910831497217","creativeId":"CR02064296290459582465","advertiserName":"Culdesac Life Inc","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR05660708664961400833","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR10072600183532683265","creativeId":"CR15952022327101751297","advertiserName":"Hubspot, Inc.","landingPageSource":"advertiser_domain_fallback"},{"advertiserId":"AR07500599811922460673","creativeId":"CR03458987070435885057","advertiserName":"Leap Stores, LLC","landingPageSource":"advertiser_domain_fallback"}];
 const el=id=>document.getElementById(id);
+function updateConfig(){
+ const domain=el('domain').value.trim().toLowerCase();
+ const valid=domain.length<=253 && domain.includes('.') && domain.split('.').every(part=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part));
+ el('copy').disabled=!valid;
+ el('feedback').textContent=valid?'':'Enter one domain such as example.com without a URL path.';
+ el('config').textContent=valid?JSON.stringify({domains:[domain],region:'US',resultType:'ads',maxAdsPerTarget:20,includeCreativeDetails:true,analyzeLandingPage:false,downloadMedia:false,onlyNewAds:false},null,2):'';
+}
+el('domain').oninput=updateConfig;
+el('copy').onclick=async()=>{
+ const settings=el('config').textContent;
+ if(!settings)return;
+ try{
+  await navigator.clipboard.writeText(settings);
+  if(settings===el('config').textContent)el('feedback').textContent='Copied settings for '+JSON.parse(settings).domains[0]+'. Paste them into Apify’s JSON editor.';
+ }catch{
+  el('manual').open=true;
+  el('feedback').textContent='Select and copy the JSON below.';
+ }
+};
+updateConfig();
 const channel=new URLSearchParams(location.search).get('utm_source');
 if(['github','guides','video-guide','devto','youtube','n8n'].includes(channel)){
  const link=new URL(el('actorLink').href);
