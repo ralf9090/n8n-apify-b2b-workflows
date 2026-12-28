@@ -6,6 +6,31 @@ Every workflow runs directly on Apify (fits inside Apify's free `$5.00/month` st
 
 ---
 
+## Google Ads research in Claude Code and Codex
+
+[Inspect the skill](skills/kiosklabs-google-ads/SKILL.md) · [Try an advertiser sample in your browser](https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-advertiser-check.html?utm_source=github)
+
+Which advertisers appear in a competitor’s Google Ads results? Count unique creatives per account and extract YouTube links and preview destinations. Local JSON analysis and the synthetic demo require only Python 3.9+.
+
+From a checkout of this repository on macOS or Linux, run the demo and install for either client or both. The loop skips existing installations.
+
+```sh
+python3 skills/kiosklabs-google-ads/scripts/ads.py --demo
+for root in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
+  mkdir -p "$root" || continue
+  if [ ! -e "$root/kiosklabs-google-ads" ] && [ ! -L "$root/kiosklabs-google-ads" ]; then
+    cp -R skills/kiosklabs-google-ads "$root/"
+  fi
+done
+```
+
+Start a fresh session and try one of these prompts.
+
+- **Claude Code** — `/kiosklabs-google-ads Group the creatives in ads.json by advertiser ID and list YouTube links.`
+- **Codex** — `$kiosklabs-google-ads Plan a five-ad US video search for hubspot.com and show the price without running it.`
+
+Fresh searches use the [KioskLabs Apify Actor](https://apify.com/kiosklabs/google-ads-transparency-scraper?utm_source=github&utm_medium=skill&utm_campaign=google-ads), which we maintain and earn from. Set `APIFY_TOKEN` privately in your environment. Only `--run` starts a paid request. Each run covers one domain and up to 20 ads with a USD 0.03 charge cap. Preview destinations may redirect and domain matches alone cannot establish brand ownership.
+
 ## Priority Apify Actors (KioskLabs)
 
 | Actor | Best For | Pricing (Flat / PPE) | Runtime | Apify Store |
