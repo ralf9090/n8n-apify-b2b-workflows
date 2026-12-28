@@ -3,49 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How to Scrape Shopify App Store 1–2 Star Reviews &amp; Competitor Churn Leads (Python, n8n, Make)</title>
-  <meta name="description" content="Track competitor Shopify App Store pricing, ratings, and 1-2 star churn reviews daily in 4 seconds on 512 MB HTTP compute ($0.50/1K reviews). Includes Python, Node.js, n8n, and Make blueprints." />
+  <title>Track Shopify App Store Reviews in Slack with n8n and Apify</title>
+  <meta name="description" content="Filter written 1–2 star Shopify app reviews and send one daily Slack digest. Download the n8n workflow and preview it offline with no credentials." />
   <link rel="canonical" href="https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html" />
-  <meta property="og:title" content="How to Scrape Shopify App Store 1–2 Star Reviews &amp; Competitor Churn Leads" />
-  <meta property="og:description" content="Automated Shopify App Store review &amp; churn-signal monitoring at $0.50/1K reviews on 512 MB HTTP compute." />
+  <meta property="og:title" content="Track Shopify App Store Reviews in Slack with n8n and Apify" />
+  <meta property="og:description" content="Filter written 1–2 star Shopify app reviews and send one daily Slack digest. Download the n8n workflow and preview it offline with no credentials." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html" />
   <link rel="stylesheet" href="style.css" />
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    "headline": "How to Scrape Shopify App Store 1-2 Star Reviews and Competitor Churn Leads Automatically",
-    "description": "Monitor Shopify App Store apps, pricing plans, and 1-2 star churn candidate reviews using KioskLabs Shopify App Store Scraper on Apify.",
-    "datePublished": "2026-12-20",
-    "dateModified": "2026-12-20",
-    "author": { "@type": "Organization", "name": "KioskLabs" },
-    "mainEntityOfPage": "https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html"
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Track Shopify App Store Reviews in Slack with n8n and Apify",
+  "description": "Filter written 1–2 star Shopify app reviews and send one daily Slack digest. Download the n8n workflow and preview it offline with no credentials.",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-28",
+  "author": {
+    "@type": "Organization",
+    "name": "KioskLabs"
+  },
+  "mainEntityOfPage": "https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-app-store-churn-reviews-guide.html"
+}
   </script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How fast and expensive is scraping Shopify App Store reviews?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "KioskLabs Shopify App Store Scraper runs in lightweight 512 MB HTTP mode (peak ~72 MB RAM), finishing a 10-review competitor check in about 4 seconds at $0.50 per 1,000 reviews."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I scrape only 1-star and 2-star reviews without paying for app metadata?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Set includeAppDetails: false, includeReviews: true, and reviewStarFilter: \"churn_1_to_2\" so you are only charged for review-scraped events."
-        }
+{
+  "@type": "FAQPage",
+  "@context": "https://schema.org",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Will this catch every review?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It samples the ten newest matching reviews per run. If more than ten arrive between checks, older ones can fall outside the sample. The workflow remembers the last 500 delivered IDs. An edit with the same ID does not trigger a second alert."
       }
-    ]
-  }
+    },
+    {
+      "@type": "Question",
+      "name": "Why did I get no Slack message?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No new matching reviews means no post. Check Executions for a failed request or a disconnected Slack app. Avoid overlapping runs. Retrying after a post but before saving history can repeat a message."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does it cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The offline example makes no paid requests. At the Apify Free plan rate of $0.0005 per review, ten reviews cost $0.005 per run, or $0.15 for 30 such runs. Apify can bill repeat results before n8n removes duplicates. Other plan rates and separate service charges may differ."
+      }
+    }
+  ]
+}
   </script>
 </head>
 <body>
@@ -63,48 +74,51 @@
 
   <main>
     <span class="badge">Technical Guide · Updated Dec 2026</span>
-    <h1>How to Scrape Shopify App Store 1–2★ Reviews &amp; Competitor Churn Leads</h1>
-    <p class="lead">
-      Turn public Shopify App Store 1-star and 2-star competitor reviews into daily product-gap intelligence and merchant churn alerts — running in ~4 seconds on <strong>512 MB HTTP compute</strong> at <strong>$0.50 / 1,000 reviews</strong>.
-    </p>
-    <div>
-      <a class="cta" href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-shopify">Try Actor on Apify ($5 Free Credit) ↗</a>
-      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/shopify-competitor-churn-leads-slack.n8n.json">Download n8n JSON</a>
-      <a class="cta secondary" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/shopify-churn-leads-slack.blueprint.json">Download Make Blueprint</a>
-    </div>
-
-    <h2>Built-in Churn Candidate Detection</h2>
-    <p>
-      Instead of dumping raw HTML, <a href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-shopify">kiosklabs/shopify-app-store-scraper</a> parses each review's star rating, merchant store name, country, app usage tenure, developer reply status, and automatically flags <code>isChurnCandidate: true</code> with extracted <code>churnSignals</code> (pricing hikes, unresponsive support, broken sync, switching intent).
-    </p>
-
-    <h2>1. cURL Quickstart (Reviews-Only Mode)</h2>
+    <h1>Track Shopify App Store Reviews in Slack with n8n and Apify</h1>
+    <p class="lead">Which issues keep coming up in reviews of a Shopify app? This workflow checks up to ten written 1–2 star reviews every morning. It sends one Slack message when it finds review IDs your team has not seen before.</p>
+    <p><a class="cta" href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/shopify-review-digest.n8n.json">Download the n8n workflow</a>
+    <a class="cta secondary" href="https://youtu.be/YDGQ4EXhIJY">Watch the 86-second walkthrough</a></p>
+    <h2>Try it without connecting accounts</h2>
+    <p>Import the JSON file in n8n. Keep it inactive, run <strong>Run offline example</strong> and open <strong>Preview</strong>. The fictional sample contains four records. One has already been delivered and another has no written comment.</p>
+    <table><caption>Two comments in the example digest</caption><thead><tr><th>Rating</th><th>Topic</th><th>Comment</th><th>Developer reply</th></tr></thead>
+    <tbody><tr><td>1★</td><td>Billing</td><td>I was charged twice.</td><td>No</td></tr>
+    <tr><td>2★</td><td>Bug</td><td>The export crashes.</td><td>Yes</td></tr></tbody></table>
+    <p>Read the original feedback and the developer’s response before drawing conclusions. Topic labels come from keyword matches. A low rating alone cannot tell you whether a merchant uninstalled an app.</p>
+    <h2>Connect Shopify App Store reviews to Slack</h2>
+    <ol>
+      <li>In <strong>Fetch Shopify reviews</strong>, set <code>apps</code> to one app slug. For <a href="https://apps.shopify.com/klaviyo-email-marketing">Klaviyo</a>, use <code>klaviyo-email-marketing</code>.</li>
+      <li>Attach Header Auth in n8n. Set the header name to <code>Authorization</code> and its value to <code>Bearer YOUR_APIFY_TOKEN</code>. Keep the token in credentials.</li>
+      <li>In <strong>Post digest</strong>, connect Slack and replace the channel ID. Invite the Slack app to a private test channel. Members will see review snippets and available source links.</li>
+      <li>Check pricing and the workflow timezone. Activate the 9 am schedule. The first nonempty sample sends a starting digest. On subsequent runs, n8n compares app slug and review ID against successful deliveries.</li>
+    </ol>
+    <a class="cta" href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=github-pages&amp;utm_medium=organic-docs&amp;utm_campaign=shopify-review-digest">Try the Shopify App Store Scraper on Apify</a>
+    <h2>Why filter for written feedback?</h2>
+    <p>On December 28, 2026, five of the ten newest Klaviyo ratings in our sample had no comment. With <code>requireReviewText</code> enabled, the Actor skips these ratings before billing. Our separate 1–2 star sample returned ten written comments. These samples cover different reviews.</p>
+    <h2>Fetch reviews directly with cURL</h2>
+    <p>Set APIFY_TOKEN in your environment. This command runs the paid Actor once without posting to Slack.</p>
     <pre><code>curl -X POST "https://api.apify.com/v2/acts/K8dbxvC63ovXWi6wk/run-sync-get-dataset-items?memory=512" \
   -H "Authorization: Bearer $APIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "apps": ["klaviyo-email-marketing", "omnisend"],
+    "apps": ["klaviyo-email-marketing"],
     "includeAppDetails": false,
     "includeReviews": true,
+    "requireReviewText": true,
     "maxReviewsPerApp": 10,
     "reviewStarFilter": "churn_1_to_2",
     "reviewSort": "newest",
     "enrichDeveloperContacts": false
   }'</code></pre>
 
-    <h2>2. Automate Daily Slack Alerts (n8n / Make.com)</h2>
-    <ul>
-      <li><strong>n8n:</strong> Import <code>https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/workflows/shopify-competitor-churn-leads-slack.n8n.json</code> and swap the competitor slugs.</li>
-      <li><strong>Make.com:</strong> Import <code>shopify-churn-leads-slack.blueprint.json</code> from our <a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/tree/main/make-com">Make.com Blueprints folder</a>.</li>
-      <li><strong>Monthly cost:</strong> Checking 2 competitors daily (20 reviews/day = 600 reviews/month) costs roughly <strong>$0.30/month</strong>.</li>
-    </ul>
-
-    <h2>3. Use with Claude / Cursor via Apify MCP</h2>
+    <h2>Frequently asked questions</h2>
+    <h3>Will this catch every review?</h3><p>It samples the ten newest matching reviews per run. If more than ten arrive between checks, older ones can fall outside the sample. The workflow remembers the last 500 delivered IDs. An edit with the same ID does not trigger a second alert.</p>
+    <h3>Why did I get no Slack message?</h3><p>No new matching reviews means no post. Check Executions for a failed request or a disconnected Slack app. Avoid overlapping runs. Retrying after a post but before saving history can repeat a message.</p>
+    <h3>How much does it cost?</h3><p>The offline example makes no paid requests. At the Apify Free plan rate of $0.0005 per review, ten reviews cost $0.005 per run, or $0.15 for 30 such runs. Apify can bill repeat results before n8n removes duplicates. Other plan rates and separate service charges may differ.</p>
+    <h2>Other integrations</h2>
+    <p><a href="https://github.com/ralf9090/n8n-apify-b2b-workflows/blob/main/workflows/shopify-competitor-churn-leads-slack.n8n.json">Original per-review Slack workflow</a> · <a href="https://raw.githubusercontent.com/ralf9090/n8n-apify-b2b-workflows/main/make-com/blueprints/shopify-churn-leads-slack.blueprint.json">Make.com blueprint</a></p>
+    <h3>Apify MCP for Claude and Cursor</h3>
     <pre><code>https://mcp.apify.com/?actors=kiosklabs/shopify-app-store-scraper</code></pre>
   </main>
-
-  <footer>
-    <a href="./">← All KioskLabs Guides</a> · <a href="https://apify.com/kiosklabs/shopify-app-store-scraper?utm_source=google-guide&utm_medium=organic-docs&utm_campaign=kiosklabs-shopify">Shopify App Store Scraper on Apify</a>
-  </footer>
+  <footer><a href="./">← All KioskLabs Guides</a></footer>
 </body>
 </html>

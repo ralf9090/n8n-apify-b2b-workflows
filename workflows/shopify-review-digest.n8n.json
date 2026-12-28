@@ -1,0 +1,356 @@
+{
+  "name": "Track new Shopify app reviews with Apify and a daily Slack digest",
+  "active": false,
+  "nodes": [
+    {
+      "id": "072b2827-825f-43c5-a284-c00c7aeb2c74",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -550,
+        -390
+      ],
+      "parameters": {
+        "width": 510,
+        "height": 830,
+        "content": "## Monitor written Shopify app reviews\n\n**Try it first** — Run offline example, then open Preview. Four fictional reviews become two new comments. No credentials needed.\n\n### Connect the daily path\n1. In Fetch Shopify reviews, attach Header Auth. Name the header Authorization. Use Bearer followed by a space and your Apify token in credentials.\n2. Choose one app slug and up to ten reviews. Keep app profiles disabled. [Check pricing](https://apify.com/kiosklabs/shopify-app-store-scraper) before activating. Repeated results may be billed.\n3. Connect Slack in Post digest. Replace the channel ID and invite the bot. Review snippets go to this channel.\n4. Check the workflow timezone before activating. The first nonempty sample sends a starting digest.\n\n### Read the results\nKeyword labels suggest topics. A complaint alone cannot establish churn. Links can move as reviews arrive. No new IDs means no message. Inspect Executions for errors.\n\nHistory persists on successful active executions. The last 500 delivered IDs are retained. Avoid overlapping runs. A retry after delivery can duplicate a message.",
+        "color": 1
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f7b2e411-75ef-4868-8912-4dc9f697f42e",
+      "name": "Offline",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -390
+      ],
+      "parameters": {
+        "width": 490,
+        "height": 335,
+        "content": "## Offline example\nRun manually with fictional data. No API requests.",
+        "color": 7
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ac785b7c-8ab1-4504-8df6-107f0ef9a28d",
+      "name": "Live",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {
+        "width": 490,
+        "height": 340,
+        "content": "## Daily sample\n9 am. One app, up to ten written reviews.",
+        "color": 5
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "279d9e00-6f43-4e33-add3-f9caa003cce3",
+      "name": "Compare",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        530,
+        -170
+      ],
+      "parameters": {
+        "width": 490,
+        "height": 390,
+        "content": "## Compare review IDs\nMatch by app and review ID. Ignore ratings without merchant text and previously delivered reviews.",
+        "color": 6
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7a1fe4ad-e690-4741-9808-96fdcbcaee5b",
+      "name": "Preview note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1060,
+        -390
+      ],
+      "parameters": {
+        "width": 310,
+        "height": 335,
+        "content": "## Preview\nInspect the sample message.",
+        "color": 7
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f59b484a-cd0f-4eda-881c-ed6392e0c990",
+      "name": "Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1060,
+        40
+      ],
+      "parameters": {
+        "width": 500,
+        "height": 340,
+        "content": "## Send a single digest\nSave IDs only after Slack succeeds.",
+        "color": 3
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "8b1c4495-1873-4145-a133-c1cf58156ed0",
+      "name": "Run offline example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        60,
+        -240
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "9ad7ad64-901a-426a-8cf9-7a98686d0232",
+      "name": "Sample reviews",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        300,
+        -240
+      ],
+      "parameters": {
+        "jsCode": "const row={recordType:'REVIEW',appSlug:'example',rating:1,reviewBody:'I was charged twice.',churnSignals:['pricing_or_billing']};\nreturn [{...row,reviewId:'101'},{...row,reviewId:'102'},{...row,reviewId:'103',reviewBody:''},{...row,reviewId:'104',rating:2,reviewBody:'The export crashes.',churnSignals:['bug_or_broken'],hasDeveloperReply:true}].map(json=>({json}));"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d6717d55-893d-462b-a707-8916337b2131",
+      "name": "Daily at nine",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        60,
+        180
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "b95705ec-6eb9-4ac6-9afe-5bda8c5ca630",
+      "name": "Fetch Shopify reviews",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        300,
+        180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/K8dbxvC63ovXWi6wk/run-sync-get-dataset-items?memory=512",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"apps\": [\n    \"klaviyo-email-marketing\"\n  ],\n  \"includeAppDetails\": false,\n  \"includeReviews\": true,\n  \"maxReviewsPerApp\": 10,\n  \"reviewStarFilter\": \"churn_1_to_2\",\n  \"reviewSort\": \"newest\",\n  \"enrichDeveloperContacts\": false,\n  \"requireReviewText\": true\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "typeVersion": 4.2,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "4d2057f0-9211-4142-a422-476d992e9207",
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        590,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const demo = $('Sample reviews').isExecuted;\nconst rows = $input.all().map(i=>i.json);\nconst history = demo ? ['example/101'] : ($getWorkflowStaticData('global').seen || []);\nconst seen = new Set(history);\nconst fresh = [];\nconst topics = {pricing_or_billing:'Billing',bug_or_broken:'Bug',poor_support:'Support',missing_feature:'Feature',switched_or_uninstalled:'Switching'};\nconst clean = s => String(s || '').replace(/\\s+/g,' ').trim().slice(0,140).replace(/[<>&@*`~]/g,' ').replace(/https?:\\/\\/\\S+/gi,'[link]');\nfor (const r of rows) {\n  if (!Object.keys(r).length) continue;\n  if (r.recordType !== 'REVIEW' || !/^[a-z0-9_-]+$/.test(r.appSlug || '') || !/^\\d+$/.test(r.reviewId || '')) throw Error('Invalid review or missing ID. Check the Actor output.');\n  if (![1,2].includes(r.rating) || !r.reviewBody?.trim()) continue;\n  const id = r.appSlug+'/'+r.reviewId;\n  if (seen.has(id)) continue;\n  seen.add(id);\n  const link = String(r.reviewUrl || r.reviewsPageUrl || '');\n  const valid = link.startsWith('https://apps.shopify.com/'+r.appSlug+'/reviews?') && !/[\\s<>|]/.test(link);\n  const topic = (r.churnSignals || []).find(s=>Object.hasOwn(topics,s));\n  const label = topics[topic] || 'Other';\n  const source = valid ? ' <'+link+'|Review>' : '';\n  fresh.push({id,line:r.appSlug+' · '+r.rating+'★ · '+label+' · '+(r.hasDeveloperReply?'replied':'no reply')+source+'\\n'+clean(r.reviewBody)});\n}\nif (!fresh.length && !demo) return [];\nconst phase = history.length ? 'New to this sample' : 'Starting sample';\nconst message = ['*Shopify app reviews* · '+phase+' · '+fresh.length,...fresh.slice(0,10).map(r=>r.line)].join('\\n\\n');\nif(fresh.length>10) throw Error('Digest supports up to ten new reviews. Reduce the sample before retrying.');\nreturn [{json:{demo,message,keys:fresh.map(r=>r.id)}}];\n"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "a34dc139-b0e2-430e-ad31-f75a93e7e6f1",
+      "name": "Demo route?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        840,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "79255f79-9270-44a8-8aa4-1128d0c73175",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "40b05594-1ce8-4a21-bfb5-faf76232e531",
+      "name": "Preview",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1140,
+        -240
+      ],
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "4efaad07-0d17-4ea6-9209-b562b0dabd73",
+      "name": "Post digest",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1120,
+        180
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "C0000000000"
+        },
+        "text": "={{ $json.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8f17eac1-477c-4c51-979e-68d0c373e373",
+      "name": "Save delivered IDs",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1370,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const sent=$('Build digest').first().json;\nif (sent.demo || $input.all().some(i=>i.json.ok===false || i.json.error)) throw Error('No confirmed delivery');\nconst data=$getWorkflowStaticData('global');\ndata.seen=[...new Set([...(data.seen||[]),...sent.keys])].slice(-500);\nreturn [{json:{delivered:sent.keys.length,remembered:data.seen.length}}];"
+      },
+      "typeVersion": 2
+    }
+  ],
+  "connections": {
+    "Daily at nine": {
+      "main": [
+        [
+          {
+            "node": "Fetch Shopify reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Shopify reviews": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Demo route?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo route?": {
+      "main": [
+        [
+          {
+            "node": "Preview",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run offline example": {
+      "main": [
+        [
+          {
+            "node": "Sample reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample reviews": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post digest": {
+      "main": [
+        [
+          {
+            "node": "Save delivered IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
