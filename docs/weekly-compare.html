@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Google Ads, TikTok ads and Shopify reviews weekly | KioskLabs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#142e2d;font:16px/1.5 system-ui,sans-serif}main{max-width:960px;padding:32px 5%;margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:16px;border-bottom:1px solid #c8d3ce}header b{letter-spacing:-.5px;font-size:20px}small{color:#096c55;font-size:13px}h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.05em;margin:30px 0 0;line-height:1.15}p{max-width:740px;margin:14px 0;color:#365451}.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:26px 0 16px}label,details,.panel{background:white;border:1px solid #d4dcd7;border-radius:14px;padding:20px;min-width:0}label{font-weight:650}input{display:block;width:100%;margin-top:14px;color:#365451}button,input::file-selector-button{cursor:pointer;font:inherit;border:0;border-radius:8px;padding:10px 14px;font-weight:600;background:#e4eeea;color:#114a42}input::file-selector-button{margin-right:10px}button:disabled{opacity:.45;cursor:default}#compare{background:#10574a;color:white}button:hover:enabled{filter:brightness(.92)}button:focus-visible,input:focus-visible{outline:3px solid #ae7106}summary{cursor:pointer;font-weight:650}li+li{margin-top:8px}details,.panel{margin-top:20px}ol{padding-left:22px}h2{margin:0;font-size:21px}#notice{white-space:pre-line;color:#84450b;overflow-wrap:anywhere}article{padding:14px 0;border-top:1px solid #d4dcd7;overflow-wrap:anywhere}article p{margin:4px 0}footer{font-size:14px;color:#4b6461;margin-top:18px}
+a{color:#00675d} summary{cursor:pointer}code{overflow-wrap:anywhere}</style></head>
+<body><main>
+<header><b>KioskLabs</b><small>● Offline · Files stay on this device</small></header>
+<h1>What changed this week?</h1>
+<p>Compare two Apify JSON exports from one Actor. Find newly observed Google or TikTok ads, new Shopify app reviews and changes to listed prices.</p>
+<div class="files"><label>01 &nbsp; Previous week<input type="file" id="old" accept=".json,application/json"></label><label>02 &nbsp; This week<input type="file" id="now" accept=".json,application/json"></label></div>
+<div class="row"><button id="compare" disabled>Compare exports →</button><button id="demo">Try sample data</button><button id="reset">Clear</button></div>
+<p role="status" id="notice"></p>
+<section class="panel" id="report" hidden><div class="row"><h2 id="summary"></h2><button id="save">Save JSON report</button></div><p id="scope"></p><div id="list"></div></section>
+<details open><summary>Set up a weekly comparison</summary><ol>
+<li>In Apify, save a task for one KioskLabs Actor. Keep the same targets, filters, market and result limits. For ads, turn off <code>onlyNewAds</code> to get comparable snapshots. For Shopify, enable app details for pricing or reviews for feedback.</li>
+<li>Run once, then schedule the same task weekly if needed. Check your Apify budget first. Each run may incur charges. This file does not start runs.</li>
+<li>Export each full dataset as a JSON array with all fields. Keep both dated files. Select the older file first, compare, then save your report. Next week, move this week’s export to the first slot.</li>
+</ol></details>
+<details open><summary>Get an export or report a problem</summary><p>Open an Actor to check its pricing and settings. After a run, you can leave an honest review on Apify. For errors, use Issues and omit credentials and private data.</p><ul><li><a href="https://apify.com/kiosklabs/google-ads-transparency-scraper">Google Ads</a> · <a href="https://apify.com/kiosklabs/google-ads-transparency-scraper/examples">Example tasks</a> · <a href="https://apify.com/kiosklabs/google-ads-transparency-scraper/issues/open">Issues</a></li><li><a href="https://apify.com/kiosklabs/tiktok-creative-center-scraper">TikTok Top Ads</a> · <a href="https://apify.com/kiosklabs/tiktok-creative-center-scraper/examples">Example tasks</a> · <a href="https://apify.com/kiosklabs/tiktok-creative-center-scraper/issues/open">Issues</a></li><li><a href="https://apify.com/kiosklabs/shopify-app-store-scraper">Shopify App Store</a> · <a href="https://apify.com/kiosklabs/shopify-app-store-scraper/examples">Example tasks</a> · <a href="https://apify.com/kiosklabs/shopify-app-store-scraper/issues/open">Issues</a></li></ul></details><details><summary>Prepare a search with Apify MCP</summary><p>Copy one prompt into an assistant connected to Apify MCP. Review the settings and price before starting a run.</p><p><strong>Google Ads</strong><br><code style="overflow-wrap:anywhere">Use Apify fetch-actor-details for kiosklabs/google-ads-transparency-scraper. Prepare an input for up to 5 HubSpot ads in Germany. Show the cost estimate and leave landing page analysis off. Do not run it.</code></p><p><strong>TikTok Top Ads</strong><br><code style="overflow-wrap:anywhere">Use Apify fetch-actor-details for kiosklabs/tiktok-creative-center-scraper. Prepare an input for up to 5 US ads ranked by CTR over 30 days. Show costs and leave landing page analysis off. Do not run it.</code></p><p><strong>Shopify App Store</strong><br><code style="overflow-wrap:anywhere">Use Apify fetch-actor-details for kiosklabs/shopify-app-store-scraper. Prepare an input for 10 written one or two star reviews of Klaviyo. Exclude app details and contact enrichment. Show costs. Do not run it.</code></p></details><footer>“New” means absent from the previous export. Rankings, limits and missing records can bring older ads and reviews back into view. Check original listings before acting on pricing changes. No files are retained after you close this page.</footer>
+</main><script>
+'use strict';
+const el=id=>document.getElementById(id);
+const norm=x=>typeof x==='string'?x.trim().replace(/\s+/g,' '):Number.isSafeInteger(x)?String(x):'';
+const key=(...parts)=>JSON.stringify(parts);
+function index(rows){
+ if(!Array.isArray(rows)||!rows.length)throw Error('Each export must be a non-empty JSON array. Download the full dataset.');
+ const entries=new Map(), ambiguous=new Set(), kinds=new Set(), scopes=new Set();
+ let skipped=0, repeated=0;
+ function add(id,rec){
+  if(ambiguous.has(id)){skipped++;return}
+  if(entries.has(id)){
+   if(rec.type==='Price'&&entries.get(id).value!==rec.value){entries.delete(id);ambiguous.add(id);skipped+=2}
+   else repeated++;
+  }else entries.set(id,rec);
+ }
+ for(const r of rows){
+  if(!r||typeof r!=='object'){skipped++;continue}
+  const app=norm(r.appSlug).toLowerCase(),rev=norm(r.reviewId),ad=norm(r.adId),creative=norm(r.creativeId),adv=norm(r.advertiserId);
+  if(adv&&creative){
+   kinds.add('Google Ads');scopes.add(key(norm(r.region),norm(r.requestedTarget)));
+   add(key(adv,creative),{type:'Ad',label:norm(r.advertiserName)||adv,advertiserId:adv,creativeId:creative,value:[r.region,r.format,creative].filter(Boolean).join(' · ')});
+  }else if(ad){
+   kinds.add('TikTok');scopes.add(key(norm(r.country),r.periodDays,r.rankedBy));
+   add(key(ad),{type:'Ad',label:norm(r.brandName)||norm(r.advertiserDomain)||ad,adId:ad,value:[r.country,r.adTitle,ad].filter(Boolean).join(' · ')});
+  }else if(app&&r.recordType==='REVIEW'&&rev){
+   kinds.add('Shopify');scopes.add(key('reviews',app));
+   add(key('review',app,rev),{type:'Review',label:app,appSlug:app,reviewId:rev,value:[r.rating==null?'':r.rating+'★',norm(r.reviewBody)||'Rating only',rev].filter(Boolean).join(' · ')});
+  }else if(app&&r.recordType==='APP'){
+   kinds.add('Shopify');scopes.add(key('pricing',app));
+   if(!Array.isArray(r.pricingPlans)||!r.pricingPlans.length){skipped++;continue}
+   for(const p of r.pricingPlans){
+    const name=norm(p?.name),price=norm(p?.priceText)||(Number.isFinite(p?.monthlyPriceUsd)?'$'+p.monthlyPriceUsd+'/month':p?.isFree===true?'Free':'');
+    if(!name||!price){skipped++;continue}
+    add(key('plan',app,name.toLowerCase()),{type:'Price',label:app+' · '+name,appSlug:app,plan:name,value:[price,norm(p.additionalCharges)].filter(Boolean).join(' · ')});
+   }
+  }else skipped++;
+ }
+ if(kinds.size!==1||!entries.size)throw Error('Use one supported Actor per file. Include complete ad IDs, review IDs or named pricing plans. Large IDs must remain strings.');
+ return {kind:[...kinds][0],entries,skipped,repeated,scopes:key(...[...scopes].sort())};
+}
+function compareRows(previous,current){
+ const a=index(previous),b=index(current),changes=[],notes=[];
+ if(a.kind!==b.kind)throw Error('Choose two exports from the same Actor.');
+ if(a.scopes!==b.scopes)notes.push('Detected different markets, targets or data types. Check your filters before interpreting the results.');
+ let noPrice=0;
+ for(const [id,row] of b.entries){
+  const prior=a.entries.get(id);
+  if(row.type==='Price'){
+   if(!prior){noPrice++;continue}
+   if(prior.value!==row.value)changes.push({...row,change:'Pricing details changed',before:prior.value});
+  }else if(!prior)changes.push({...row,change:row.type==='Ad'?'Newly observed ad':'Newly observed review'});
+ }
+ for(const [id,row] of a.entries)if(row.type==='Price'&&!b.entries.has(id))noPrice++;
+ if(noPrice)notes.push(noPrice+' unmatched plan(s) excluded. Check renamed, added or missing plans manually.');
+ if(a.skipped+b.skipped)notes.push((a.skipped+b.skipped)+' incomplete, unsupported or ambiguous row(s) or plans excluded.');
+ return {actor:a.kind,previous:a.entries.size,current:b.entries.size,duplicates:a.repeated+b.repeated,notes,changes};
+}
+let generation=0,report;
+function clearReport(){
+ generation++; report=null;el('report').hidden=true;el('notice').textContent='';el('list').replaceChildren();
+ el('compare').disabled=!(el('old').files.length&&el('now').files.length);
+}
+function show(data){
+ report=data;el('report').hidden=false;el('summary').textContent=(data.sample?'Sample · ':'')+data.actor+' · '+data.changes.length+' change(s)';
+ el('notice').textContent=data.notes.join('\n');
+ el('scope').textContent=data.previous+' → '+data.current+' unique records or plans · '+data.duplicates+' duplicates skipped.'+(data.changes.length>100?' Showing the first 100. Save the full report below.':'');
+ for(const item of data.changes.slice(0,100)){
+  const article=document.createElement('article'),title=document.createElement('strong'),value=document.createElement('p');
+  title.textContent=item.change+' · '+item.label;value.textContent=(item.before?item.before+' → ':'')+item.value;
+  article.append(title,value);el('list').append(article);
+ }
+}
+for(const id of ['old','now'])el(id).onchange=clearReport;
+el('reset').onclick=()=>{el('old').value=el('now').value='';clearReport()};
+el('compare').onclick=async()=>{
+ clearReport();const token=generation;
+ try{
+  const files=['old','now'].map(id=>el(id).files[0]);
+  if(files.some(f=>f.size>30*1024*1024))throw Error('Use exports up to 30 MB each.');
+  const arrays=await Promise.all(files.map(async f=>JSON.parse((await f.text()).replace(/^\uFEFF/,''))));
+  if(token===generation)show(compareRows(...arrays));
+ }catch(e){if(token===generation)el('notice').textContent=e instanceof SyntaxError?'Invalid JSON. Export a JSON array instead of JSON Lines or CSV.':e.message}
+};
+el('demo').onclick=()=>{
+ clearReport();
+ const app=priceText=>({recordType:'APP',appSlug:'sample-app',pricingPlans:[{name:'Pro',priceText}]}),review=reviewId=>({recordType:'REVIEW',appSlug:'sample-app',reviewId,rating:2,reviewBody:'The setup instructions were hard to follow.'});
+ show({...compareRows([app('$10 / month'),review('101')],[app('$12 / month'),review('101'),review('102')]),sample:true});
+};
+el('save').onclick=()=>{
+ if(!report)return;
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ link.download='KioskLabs-'+(report.sample?'sample-':'')+report.actor.replace(' ','-')+'-'+new Date().toISOString().slice(0,10)+'.json';
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+</script></body></html>

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ralf9090.github.io/n8n-apify-b2b-workflows/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -29,4 +29,5 @@
   <url><loc>https://ralf9090.github.io/n8n-apify-b2b-workflows/google-ads-impressions.html</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://ralf9090.github.io/n8n-apify-b2b-workflows/shopify-vs-trendyol-google-ads.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://ralf9090.github.io/n8n-apify-b2b-workflows/hubspot-vs-adobe-google-ads.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://ralf9090.github.io/n8n-apify-b2b-workflows/weekly-compare.html</loc><lastmod>2026-12-31</lastmod></url>
 </urlset>
