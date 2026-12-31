@@ -4,6 +4,7 @@
   const tag=new URL(location.href).searchParams.get('utm_source')?.toLowerCase()
   const host=document.referrer ? new URL(document.referrer).hostname : ''
   const source=location.hash==='#qa'?'qa':
+    tag==='producthunt'||(!tag && (host==='producthunt.com'||host.endsWith('.producthunt.com')))?'producthunt':
     tag==='devto'||host==='dev.to'?'devto':
     host==='github.com'||host==='ralf9090.github.io'||tag==='github'?'github':
     /^www\.google\.(com|de|com\.tr|co\.uk)$/.test(host)?'google':
@@ -22,7 +23,7 @@
     const link=e.target.closest('a[href]')
     if(!link)return
     const {hostname,pathname}=new URL(link.href)
-    if(['raw.githubusercontent.com','github.com'].includes(hostname)&&/\.(json|csv)$/.test(pathname))count('download')
+    if((['raw.githubusercontent.com','github.com'].includes(hostname)||hostname===location.hostname&&link.hasAttribute('download'))&&/\.(json|csv)$/.test(pathname))count('download')
     const product={'google-ads-transparency-scraper':'ads','shopify-app-store-scraper':'shopify','tiktok-creative-center-scraper':'tiktok'}[pathname.split('/')[2]]
     if(hostname==='apify.com'&&pathname.startsWith('/kiosklabs/')&&product){
       count('apify')
